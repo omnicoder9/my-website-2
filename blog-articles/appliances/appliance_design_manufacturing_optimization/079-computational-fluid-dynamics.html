@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computational Fluid Dynamics for Appliances</title>
+<meta name="description" content="How computational fluid dynamics is used to design appliance airflow, cooling and heating: the governing equations, finite-volume discretization, convection schemes and the cell Peclet number, pressure-velocity coupling, turbulence models and wall treatment, meshing and first-cell height, verification by grid refinement with Richardson extrapolation and the grid convergence index, validation against benchmarks and test data, with a small finite-volume solver in C and a Python model that checks itself against exact and benchmark solutions.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#5b5b63;--accent:#0b5cad;--accent2:#b4530a;--card:#ffffff;--line:#dcd9d2;
+--code-bg:#f2f0ea;--note:#eef5fc;--warn:#fdf3e7;--ok:#edf7ef;--svg-stroke:#1d1d1f;--svg-fill:#e8eef5;--svg-hot:#d9480f;--svg-cold:#1971c2;--svg-green:#2b8a3e;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#e6e4df;--muted:#a3a1a8;--accent:#6cb0f5;--accent2:#f0a35e;
+--card:#1d1f24;--line:#34363d;--code-bg:#22252b;--note:#1b2633;--warn:#2e2419;--ok:#1a2a1e;--svg-stroke:#e6e4df;--svg-fill:#26313d;--svg-hot:#ff8a50;--svg-cold:#6cb0f5;--svg-green:#69db7c;}}
+:root[data-theme="dark"]{--bg:#15161a;--fg:#e6e4df;--muted:#a3a1a8;--accent:#6cb0f5;--accent2:#f0a35e;
+--card:#1d1f24;--line:#34363d;--code-bg:#22252b;--note:#1b2633;--warn:#2e2419;--ok:#1a2a1e;--svg-stroke:#e6e4df;--svg-fill:#26313d;--svg-hot:#ff8a50;--svg-cold:#6cb0f5;--svg-green:#69db7c;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif}
+header.masthead{border-bottom:1px solid var(--line);padding:28px 16px 20px;background:var(--card)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.kicker{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2)}
+h1{font:700 2.1rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin:.3em 0 .4em}
+h2{font:700 1.5rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;margin:2.2em 0 .6em;padding-top:.4em;border-top:2px solid var(--line)}
+h3{font:650 1.18rem/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;margin:1.6em 0 .5em}
+h4{font:650 1rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;margin:1.3em 0 .4em}
+.meta{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
+.summary{font-size:1.08rem;color:var(--muted);margin:.4em 0 0}
+a{color:var(--accent)}
+main{padding:8px 0 60px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:24px 0;font:15px/1.5 system-ui,sans-serif}
+nav.toc ol{margin:.4em 0 0;padding-left:1.4em}
+nav.toc li{margin:.15em 0}
+p,li{hyphens:auto}
+table{border-collapse:collapse;width:100%;margin:1em 0;font:15px/1.45 system-ui,sans-serif;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--code-bg)}
+caption{caption-side:top;text-align:left;font-weight:600;padding:4px 0;color:var(--muted)}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:.05em .3em;border-radius:4px}
+pre code{background:none;padding:0;font-size:inherit}
+figure{margin:1.6em 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:8px}
+svg text{fill:var(--svg-stroke);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+svg .stroke{stroke:var(--svg-stroke);fill:none}
+svg .box{stroke:var(--svg-stroke);fill:var(--svg-fill)}
+svg .hot{stroke:var(--svg-hot);fill:none}
+svg .cold{stroke:var(--svg-cold);fill:none}
+svg .green{stroke:var(--svg-green);fill:none}
+svg .fhot{fill:var(--svg-hot)} svg .fcold{fill:var(--svg-cold)} svg .fgreen{fill:var(--svg-green)} svg .ffg{fill:var(--svg-stroke)}
+svg .muted{fill:var(--muted)}
+svg text.hot{fill:var(--svg-hot);stroke:none} svg text.cold{fill:var(--svg-cold);stroke:none} svg text.green{fill:var(--svg-green);stroke:none}
+.callout{border-left:4px solid var(--accent);background:var(--note);padding:10px 14px;border-radius:0 8px 8px 0;margin:1.2em 0}
+.callout.warn{border-color:var(--accent2);background:var(--warn)}
+.callout.trivia{border-color:var(--svg-green);background:var(--ok)}
+.callout > :first-child{margin-top:0}.callout > :last-child{margin-bottom:0}
+.eq{overflow-x:auto}
+details.solution{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:.6em 0 1.4em}
+details.solution summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--accent)}
+.exercise{margin-top:1.2em}
+.exercise > .q{font-weight:600}
+ol.refs{font-size:15px;line-height:1.5;padding-left:2.2em}
+ol.refs li{margin:.35em 0;word-break:break-word}
+a.cite{text-decoration:none;font:600 .8em system-ui,sans-serif;vertical-align:super;line-height:0}
+footer{border-top:1px solid var(--line);padding:20px 16px;font:14px system-ui,sans-serif;color:var(--muted)}
+.themebtn{float:right;font:13px system-ui,sans-serif;background:var(--code-bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.6rem}h2{font-size:1.3rem}}
+@media print{.themebtn,nav.toc{display:none}body{background:#fff;color:#000}details.solution{display:block}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],tags:'ams'},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+<link rel="stylesheet" href="../../../css/article-header.css">
+</head>
+<body class="blog-article-page">
+<div id="site-header"><a href="../../../blog.html">Back to blog</a></div>
+<header class="masthead"><div class="wrap">
+<button class="themebtn" id="themebtn" type="button">Light / dark</button>
+<div class="kicker">Home Appliance Engineering and Design · Article 79 of 106</div>
+<div class="meta">Part X — Design, manufacturing and optimization</div>
+<h1>Computational Fluid Dynamics for Appliances</h1>
+<p class="summary">How computational fluid dynamics is used to design appliance airflow, cooling and heating: the governing equations, finite-volume discretization, convection schemes and the cell Peclet number, pressure-velocity coupling, turbulence models and wall treatment, meshing and first-cell height, verification by grid refinement with Richardson extrapolation and the grid convergence index, validation against benchmarks and test data, with a small finite-volume solver in C and a Python model that checks itself against exact and benchmark solutions.</p>
+<div class="meta">About 8,407 words · 42 min read (excluding exercises)</div>
+</div></header>
+<main class="wrap">
+<nav class="toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#1-introduction">1. Introduction</a></li><li><a href="#2-operating-principles">2. Operating principles</a></li><li><a href="#3-system-architecture">3. System architecture</a></li><li><a href="#4-mechanical-design">4. Mechanical design</a></li><li><a href="#5-electrical-design">5. Electrical design</a></li><li><a href="#6-control-and-embedded-systems">6. Control and embedded systems</a></li><li><a href="#7-materials-and-manufacturing">7. Materials and manufacturing</a></li><li><a href="#8-mathematical-modeling">8. Mathematical modeling</a></li><li><a href="#9-performance-and-optimization">9. Performance and optimization</a></li><li><a href="#10-reliability-and-failure-modes">10. Reliability and failure modes</a></li><li><a href="#11-safety-and-regulatory">11. Safety and regulatory</a></li><li><a href="#12-case-study-the-oven-that-browned-one-corner">12. Case study: the oven that browned one corner</a></li><li><a href="#13-exercises-and-trivia">13. Exercises and trivia</a></li><li><a href="#14-references">14. References</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<h2 id="1-introduction">1. Introduction</h2>
+
+<p>Air and water move through almost every appliance in this series. A hair dryer pushes air over a heating element; a refrigerator circulates cold air between compartments; a convection oven stirs hot air around food; a range hood captures a rising plume; a dishwasher sprays water from rotating arms; a vacuum cleaner draws air through a fan and a filter; the circuit board of any appliance sheds heat into the air around it. Computational fluid dynamics (CFD) solves the equations of fluid motion numerically, so that designers can see velocities, pressures and temperatures inside a product before it exists, and change the design while change is cheap.</p>
+
+<p>CFD is also easy to misuse. It always produces a colourful answer, and the answer can be wrong because the mesh is too coarse, the scheme is too diffusive, the turbulence model does not suit the flow, or the boundary conditions do not match the real product. This article therefore spends as much time on checking CFD as on running it. The American Society of Mechanical Engineers' standard V&amp;V 20-2009, reaffirmed in 2021, addresses verification and validation in CFD and heat transfer; its approach quantifies the accuracy of a simulation inferred from comparing the solution with experimental data at validation points <sup class="cite">[<a href="#ref1">1</a>]</sup>.</p>
+
+<p>The worked examples follow the same pattern throughout: solve a problem whose answer is known, measure the error, and only then trust the method on a problem whose answer is not known.</p>
+
+<h3>1.1 Where CFD is used in appliance development</h3>
+<table>
+<caption>Table 1. Typical CFD tasks in appliances</caption>
+<tr><th>Appliance</th><th>Question CFD answers</th></tr>
+<tr><td>Hair dryer, fan heater</td><td>Outlet velocity and temperature profile, element hot spots, fan operating point</td></tr>
+<tr><td>Refrigerator</td><td>Air distribution between compartments, damper and duct losses, temperature uniformity</td></tr>
+<tr><td>Convection oven</td><td>Air velocity over trays, uniformity of heat transfer, fan and baffle design</td></tr>
+<tr><td>Range hood</td><td>Capture of the cooking plume, pressure drop through grease filters, noise sources</td></tr>
+<tr><td>Vacuum cleaner</td><td>Fan efficiency, losses in the inlet path, cyclone separation</td></tr>
+<tr><td>Dishwasher, washing machine</td><td>Spray coverage, pump and nozzle losses, free-surface water motion</td></tr>
+<tr><td>Electronics in any appliance</td><td>Component temperatures, heatsink and vent design (conjugate heat transfer)</td></tr>
+</table>
+
+<h3>1.2 What a useful CFD study delivers</h3>
+<ul>
+<li>A clear question, such as "is the coldest shelf within 1 K of the set point?", not "what does the flow look like?".</li>
+<li>Results shown to be independent of the mesh, with a stated numerical uncertainty.</li>
+<li>Models and boundary conditions that match the product and its test.</li>
+<li>Comparison with measurement on at least one configuration.</li>
+<li>Design changes ranked by their effect, with the uncertainty in mind.</li>
+</ul>
+
+<h2 id="2-operating-principles">2. Operating principles</h2>
+
+<h3>2.1 The governing equations</h3>
+<p>For the air and water flows in appliances, speeds are far below the speed of sound and the fluids can be treated as incompressible, with density varying only through buoyancy where temperature differences matter. Conservation of mass and momentum then gives the incompressible Navier–Stokes equations:</p>
+\[ \nabla \cdot \mathbf{u} = 0 \]
+\[ \rho \left( \frac{\partial \mathbf{u}}{\partial t} + \mathbf{u} \cdot \nabla \mathbf{u} \right) = -\nabla p + \mu \nabla^2 \mathbf{u} + \rho \mathbf{g} \]
+<p>and conservation of energy, for temperature \(T\),</p>
+\[ \rho c_p \left( \frac{\partial T}{\partial t} + \mathbf{u} \cdot \nabla T \right) = k \nabla^2 T + \dot q \]
+<p>Every one of these is a case of the general transport equation for a quantity \(\phi\):</p>
+\[ \frac{\partial (\rho \phi)}{\partial t} + \nabla \cdot (\rho \mathbf{u} \phi) = \nabla \cdot (\Gamma \nabla \phi) + S_\phi \]
+<p>with an unsteady term, a convection term, a diffusion term with diffusivity \(\Gamma\), and a source. A CFD code is, at heart, a machine for solving this equation for velocity components, temperature and turbulence quantities on the same mesh, coupled through the velocity and the pressure.</p>
+
+<h3>2.2 Dimensionless numbers</h3>
+<p>The Reynolds number \(Re = \rho U L / \mu\) compares inertia with viscous forces; it decides whether a flow is laminar or turbulent. The Péclet number \(Pe = \rho u L / \Gamma\) compares convection with diffusion for any transported quantity, and its cell version, based on the cell size, decides how a convection term can be discretized (Section 8.3). Air at room temperature has a kinematic viscosity of about \(1.5 \times 10^{-5}\) m²/s (assumed in the examples from \(\mu = 1.81 \times 10^{-5}\) Pa·s and \(\rho = 1.20\) kg/m³), so a 40 mm duct at 3 m/s has \(Re \approx 8{,}000\), in the turbulent range for a duct <sup class="cite">[<a href="#ref2">2</a>]</sup>.</p>
+
+<h3>2.3 The finite-volume method</h3>
+<p>Most commercial and open-source CFD codes use the finite-volume method. The domain is divided into cells; the transport equation is integrated over each cell; and Gauss's theorem turns the convection and diffusion terms into fluxes through the cell faces. What leaves one cell enters its neighbour, so the method conserves mass, momentum and energy exactly at the discrete level, which matters for appliances where a heat balance or an airflow total must add up. Each cell then has an algebraic equation linking its value to its neighbours:</p>
+\[ a_P \phi_P = \sum_{nb} a_{nb} \phi_{nb} + b \]
+<p>The coefficients \(a_{nb}\) come from the convection and diffusion fluxes through each face, and how the face value of \(\phi\) is estimated from cell values is the choice of convection scheme.</p>
+
+<h3>2.4 Pressure and velocity</h3>
+<p>In incompressible flow there is no equation for pressure: pressure takes whatever value makes the velocity field satisfy continuity. Segregated solvers handle this by guessing a pressure, solving the momentum equations, and correcting pressure and velocity so that each cell conserves mass, repeating until the corrections vanish. The SIMPLE family of algorithms described by Patankar is the classic example of this approach <sup class="cite">[<a href="#ref3">3</a>]</sup>. Coupled solvers solve momentum and continuity together; they cost more memory per iteration but often converge in fewer iterations.</p>
+
+<h3>2.5 Turbulence</h3>
+<p>Most appliance flows are turbulent: fans, jets, ducts and plumes all have Reynolds numbers in the thousands or more. Resolving every eddy (direct numerical simulation) is far beyond the budget of product design, so turbulence is modelled. Reynolds-averaged Navier–Stokes (RANS) models solve for the mean flow and represent the effect of the eddies with an eddy viscosity computed from extra transport equations. The two-equation k–ε model, which solves for turbulent kinetic energy and its dissipation rate, was set out by Launder and Spalding in 1974 <sup class="cite">[<a href="#ref4">4</a>]</sup> and is still widely used. k–ω-based models, including the shear-stress transport (SST) variant, are often preferred for flows with separation and for resolving the near-wall region. Large-eddy simulation (LES) resolves the large eddies and models only the small ones; it is used for noise and for strongly unsteady flows such as a cooker-hood plume, at a much higher cost.</p>
+
+<h2 id="3-system-architecture">3. System architecture</h2>
+
+<h3>3.1 The CFD workflow</h3>
+<ol>
+<li><strong>Question and scope.</strong> What decision will the result support, and which part of the product must be modelled?</li>
+<li><strong>Geometry.</strong> Import the CAD model and simplify it: remove screws, small fillets and labels that do not affect the flow, close gaps, and extract the fluid volume.</li>
+<li><strong>Mesh.</strong> Divide the fluid (and any solids for heat conduction) into cells, finer where gradients are steep.</li>
+<li><strong>Physics.</strong> Choose steady or transient, the turbulence model, heat transfer, buoyancy, radiation and any rotating parts.</li>
+<li><strong>Boundary conditions.</strong> Inlets, outlets, fans, walls, heat sources, filters and porous media.</li>
+<li><strong>Solve.</strong> Iterate until residuals fall and the quantities of interest stop changing.</li>
+<li><strong>Verify.</strong> Check that the answer does not depend on the mesh and iteration settings.</li>
+<li><strong>Validate.</strong> Compare with measurement or a trusted benchmark.</li>
+<li><strong>Use.</strong> Compare design variants and report the uncertainty.</li>
+</ol>
+
+<h3>3.2 Modelling the parts of an appliance</h3>
+<table>
+<caption>Table 2. How common appliance components are represented</caption>
+<tr><th>Component</th><th>Usual representation</th><th>Trade-off</th></tr>
+<tr><td>Fan or impeller</td><td>Rotating reference frame, sliding mesh, or a fan curve as a pressure jump</td><td>A fan curve is cheap but hides the fan's own flow pattern</td></tr>
+<tr><td>Filter, grease filter, heat exchanger fins</td><td>Porous medium with a pressure-drop law</td><td>Needs a measured pressure-drop curve</td></tr>
+<tr><td>Heating element</td><td>Solid with a heat source, or a surface heat flux</td><td>Conjugate modelling gives element temperature but costs cells</td></tr>
+<tr><td>Food load, laundry, dishes</td><td>Simplified solids or porous blocks</td><td>Real loads vary; use several representative loads</td></tr>
+<tr><td>Circuit board</td><td>Layered solid with component heat sources</td><td>Detail of copper layers affects component temperatures</td></tr>
+<tr><td>Vents and grilles</td><td>Resolved openings, or porous faces with a loss coefficient</td><td>Resolving every slot is accurate but expensive</td></tr>
+</table>
+
+<h3>3.3 Coupling with other simulations</h3>
+<p>Fluid simulation rarely stands alone. Heat transfer couples it with conduction in solids (conjugate heat transfer) and with radiation in ovens and heaters; structural analysis takes pressure loads from it; acoustic analysis takes the unsteady pressure sources from fans; and thermal results feed component lifetime estimates. Article 080 covers finite-element structural analysis and Article 081 thermal management in more depth.</p>
+
+<h2 id="4-mechanical-design">4. Mechanical design</h2>
+
+<h3>4.1 Geometry preparation</h3>
+<p>A production CAD model contains detail that is irrelevant to the flow but costly to mesh: screw threads, text, small chamfers and overlapping parts. The analyst removes it, but must keep what matters, such as the gap between a fan tip and its housing or a slot that controls a leakage path. A rule of thumb is to keep a feature if it is larger than the cell size the flow around it needs, or if it controls a pressure drop or a leakage path. The removed detail is recorded, since it is one of the assumptions behind the result.</p>
+
+<h3>4.2 Meshing</h3>
+<p>Meshes may be structured (hexahedral cells in an ordered grid), unstructured (tetrahedra, prisms, polyhedra) or a hybrid with prism layers on walls and polyhedra or tetrahedra in the core. Quality matters as much as count: highly skewed or stretched cells increase error and slow convergence. Cells should be small where velocity or temperature change rapidly: in boundary layers, shear layers, jets and around heat sources.</p>
+
+<h3>4.3 First-cell height near walls</h3>
+<p>Near a wall, the velocity profile has a universal shape when expressed in wall units. The friction velocity \(u_\tau = \sqrt{\tau_w/\rho}\) and the wall distance in wall units \(y^+ = y u_\tau / \nu\) define it. A low-Reynolds-number approach resolves the viscous sublayer and needs the first cell at about \(y^+ \approx 1\); a wall-function approach bridges the sublayer with a log-law and needs the first cell in the log region, often quoted as \(y^+\) of about 30 or more. Estimating the wall shear stress from a friction correlation before meshing tells the designer how thin the first cell must be. With the Blasius smooth-pipe correlation \(c_f = 0.079\,Re^{-1/4}\) for the Fanning friction factor <sup class="cite">[<a href="#ref2">2</a>]</sup>,</p>
+\[ \tau_w = c_f \tfrac{1}{2} \rho U^2, \qquad u_\tau = U\sqrt{c_f/2}, \qquad y = \frac{y^+ \nu}{u_\tau} \]
+<p>For a 40 × 40 mm air duct, the model gives the values in Table 3. The 1 m/s case has \(Re \approx 2{,}650\), in the transitional range, where the Blasius correlation is only a rough guide.</p>
+
+<table>
+<caption>Table 3. First-cell height for a 40 mm air duct (from the Python model)</caption>
+<tr><th>Mean speed</th><th>Re</th><th>\(u_\tau\)</th><th>\(y\) at \(y^+ = 1\)</th><th>\(y\) at \(y^+ = 30\)</th></tr>
+<tr><td>1.0 m/s</td><td>2,652</td><td>0.074 m/s</td><td>203 µm</td><td>6.10 mm</td></tr>
+<tr><td>3.0 m/s</td><td>7,956</td><td>0.194 m/s</td><td>78 µm</td><td>2.33 mm</td></tr>
+<tr><td>8.0 m/s</td><td>21,215</td><td>0.458 m/s</td><td>33 µm</td><td>0.99 mm</td></tr>
+</table>
+
+<p>Two lessons follow. Resolving the sublayer at 8 m/s needs cells of tens of micrometres at every wall, which is why prism layers grow geometrically away from walls. And at 1 m/s, a first cell at \(y^+ = 30\) would be 6 mm thick, more than a quarter of the duct's half-width, so wall functions are a poor choice in slow, narrow passages such as a refrigerator's air channels.</p>
+
+<h3>4.4 Fans</h3>
+<p>The fan sets the operating point: the intersection of its pressure–flow curve with the system's resistance curve. CFD of the whole appliance often represents the fan as a pressure jump that follows the measured fan curve, which is cheap and robust. When the fan itself is being designed, its blades are resolved with a rotating reference frame (steady, frozen rotor) or a sliding mesh (transient), and the result is checked against the fan's measured curve. Article 006 covered fans and blowers, and Article 059 fan design in more detail.</p>
+
+<h3>4.5 Grid convergence in practice</h3>
+<p>Figure 1 shows the error of two calculations against the number of cells across the domain. For plane channel flow, where the exact answer is known, the error falls by a factor of four each time the grid is halved, the signature of a second-order method. For the lid-driven cavity, compared with the benchmark of Ghia, Ghia and Shin <sup class="cite">[<a href="#ref5">5</a>]</sup>, the error falls quickly on coarse grids, but the 41 × 41 result is still 1.7 % from the benchmark value.</p>
+
+<figure><svg viewBox="0 0 620 300" role="img" aria-label="Error against number of cells for channel flow and lid-driven cavity, on logarithmic axes">
+<line x1="70" y1="250" x2="560" y2="250" class="stroke"/><line x1="70" y1="30" x2="70" y2="250" class="stroke"/><line x1="120" y1="250" x2="120" y2="255" class="stroke"/><text x="120" y="270" text-anchor="middle" font-size="12" class="muted">4</text><line x1="241" y1="250" x2="241" y2="255" class="stroke"/><text x="241" y="270" text-anchor="middle" font-size="12" class="muted">8</text><line x1="362" y1="250" x2="362" y2="255" class="stroke"/><text x="362" y="270" text-anchor="middle" font-size="12" class="muted">16</text><line x1="482" y1="250" x2="482" y2="255" class="stroke"/><text x="482" y="270" text-anchor="middle" font-size="12" class="muted">32</text><text x="62" y="232" text-anchor="end" font-size="12" class="muted">0.1</text><text x="62" y="159" text-anchor="end" font-size="12" class="muted">1</text><text x="62" y="85" text-anchor="end" font-size="12" class="muted">10</text><text x="315" y="290" text-anchor="middle" font-size="13" class="ffg">cells across the domain</text><text x="18" y="140" text-anchor="middle" font-size="13" class="ffg" transform="rotate(-90 18 140)">error, % (log scale)</text><polyline points="120.1,96.2 240.8,140.4 361.5,184.5 482.3,228.6" fill="none" class="cold" stroke-width="2.0" /><circle cx="120.1" cy="96.2" r="4" class="fcold"/><circle cx="240.8" cy="140.4" r="4" class="fcold"/><circle cx="361.5" cy="184.5" r="4" class="fcold"/><circle cx="482.3" cy="228.6" r="4" class="fcold"/><polyline points="361.5,64.9 482.3,117.5 521.1,137.7" fill="none" class="hot" stroke-width="2.0" /><circle cx="361.5" cy="64.9" r="4" class="fhot"/><circle cx="482.3" cy="117.5" r="4" class="fhot"/><circle cx="521.1" cy="137.7" r="4" class="fhot"/><text x="129" y="193" text-anchor="start" font-size="11" class="fcold">channel flow: exact answer known</text><text x="382" y="55" text-anchor="start" font-size="11" class="fhot">cavity: vs Ghia et al. benchmark</text><polyline points="120.1,74.2 482.3,206.6" fill="none" class="stroke" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.6"/><text x="205" y="85" text-anchor="start" font-size="11" class="muted">slope 2</text>
+</svg>
+<figcaption>Figure 1. Grid convergence of two calculations from the Python model. The channel-flow error follows the dashed slope-2 line exactly; the cavity error against the benchmark value falls from 16.7 % on a 17 × 17 grid to 1.7 % on 41 × 41.</figcaption>
+</figure>
+
+<h2 id="5-electrical-design">5. Electrical design</h2>
+
+<h3>5.1 Cooling the electronics</h3>
+<p>Appliance electronics, such as motor drives, induction inverters and power supplies, dissipate watts to tens of watts in enclosures that are sealed against water, dust and fingers. CFD with conjugate heat transfer predicts component temperatures from the board's power map, the enclosure's vents and the internal airflow. The board is usually modelled as a layered solid whose in-plane conductivity is much higher than its through-plane conductivity because of the copper layers; components are blocks with heat sources and thermal resistances from their datasheets. Article 081 discusses thermal management in more detail.</p>
+
+<h3>5.2 Heating elements and their air</h3>
+<p>In a hair dryer, fan heater or convection oven, the element temperature depends on the air velocity over it: a region of slow air makes a hot spot that ages the element and its insulation. CFD shows where the air is slow, and the designer moves the element, adds a guide vane or changes the fan. The element's heat transfer coefficient comes from the near-wall treatment, so the first-cell height of Section 4.3 matters directly for element temperatures.</p>
+
+<h3>5.3 Motors</h3>
+<p>Motor cooling, by a fan on the shaft or by the appliance's own airflow, can be modelled with the motor's losses as heat sources in the windings and core. The predicted winding temperature feeds the insulation-class check and the motor's thermal protection (Article 003).</p>
+
+<h3>5.4 The computing cost</h3>
+<p>The cost of a CFD run grows with cell count and the number of iterations or time steps. In three dimensions, halving the cell size multiplies the cell count by eight, and for an explicit transient calculation halving the time step as well multiplies the work by about sixteen. A grid study therefore costs much more than the run it checks, and is often done on a representative subset of the geometry or a single design variant.</p>
+
+<h2 id="6-control-and-embedded-systems">6. Control and embedded systems</h2>
+
+<h3>6.1 A finite-volume solver in C</h3>
+<p>The C module below solves steady one-dimensional convection–diffusion, the simplest problem that shows the central issue of CFD discretization. It divides a length \(L\) into \(N\) cells, builds the coefficients of Section 2.3 for each cell from the convective flux \(F = \rho u\) and diffusion conductance \(D = \Gamma/\Delta x\), and solves the resulting tridiagonal system with the Thomas algorithm (TDMA) in \(O(N)\) operations. Four schemes are available through the function \(A(|P|)\) of Patankar's generalized formulation <sup class="cite">[<a href="#ref3">3</a>]</sup>:</p>
+\[ a_E = D\,A(|P|) + \max(-F, 0), \qquad a_W = D\,A(|P|) + \max(F, 0), \qquad P = F/D \]
+<p>with \(A = 1 - 0.5|P|\) for central differencing, \(A = 1\) for upwind, \(A = \max(0, 1 - 0.5|P|)\) for the hybrid scheme, and \(A = \max(0, (1 - 0.1|P|)^5)\) for the power-law scheme. It uses fixed arrays and no heap, so it can run on a small embedded target.</p>
+
+<pre><code>/* cfdctl.c - a small finite-volume solver for steady 1D convection-diffusion,
+ *   d(rho u phi)/dx = d/dx (Gamma dphi/dx),  phi(0) = phiA, phi(L) = phiB,
+ * on N equal cells with the boundary values applied at the domain faces
+ * (half-cell distance).  Four schemes for the face coefficients (central,
+ * upwind, hybrid, power law) and a tridiagonal (TDMA) solve.  Fixed-size
+ * arrays, no heap, so it can run on a test rig or a small controller that
+ * checks a reduced-order model.                                           */
+#include &lt;math.h&gt;
+
+#define CD_MAXN 256
+
+typedef enum { SCH_CENTRAL, SCH_UPWIND, SCH_HYBRID, SCH_POWER } scheme_t;
+
+/* A(|P|) from Patankar&#x27;s generalized formulation: a_E = D A(|P|) + max(-F, 0) */
+static float a_of_p(scheme_t s, float P)
+{
+    float ap = fabsf(P), t;
+    switch (s) {
+    case SCH_CENTRAL: return 1.0f - 0.5f * ap;
+    case SCH_UPWIND:  return 1.0f;
+    case SCH_HYBRID:  t = 1.0f - 0.5f * ap; return t &gt; 0 ? t : 0;   /* central below |P| = 2, pure upwind above */
+    case SCH_POWER:   t = 1.0f - 0.1f * ap; t = t &gt; 0 ? t : 0; return t * t * t * t * t;
+    }
+    return 1.0f;
+}
+
+/* Thomas algorithm: a[i] phi[i-1] + b[i] phi[i] + c[i] phi[i+1] = d[i].
+ * Returns 0 on success, -1 if a pivot vanishes.                          */
+static int tdma(int n, const float *a, const float *b, const float *c, const float *d, float *x)
+{
+    float cp[CD_MAXN], dp[CD_MAXN];
+    if (n &lt; 1 || n &gt; CD_MAXN || b[0] == 0.0f) return -1;
+    cp[0] = c[0] / b[0]; dp[0] = d[0] / b[0];
+    for (int i = 1; i &lt; n; i++) {
+        float m = b[i] - a[i] * cp[i - 1];
+        if (m == 0.0f) return -1;
+        cp[i] = c[i] / m;
+        dp[i] = (d[i] - a[i] * dp[i - 1]) / m;
+    }
+    x[n - 1] = dp[n - 1];
+    for (int i = n - 2; i &gt;= 0; i--) x[i] = dp[i] - cp[i] * x[i + 1];
+    return 0;
+}
+
+/* Solve on N cells. F = rho u (kg/m2 s), G = Gamma (kg/m s), L in m.
+ * phi[] receives the N cell-centre values.  Returns 0, or -1 on bad input. */
+static int cd_solve(int N, float L, float F, float G, float phiA, float phiB, scheme_t s, float *phi)
+{
+    float a[CD_MAXN], b[CD_MAXN], c[CD_MAXN], d[CD_MAXN];
+    if (N &lt; 2 || N &gt; CD_MAXN || L &lt;= 0 || G &lt;= 0) return -1;
+    float dx = L / N, D = G / dx, P = F / D;
+    float aE = D * a_of_p(s, P) + fmaxf(-F, 0.0f);
+    float aW = D * a_of_p(s, P) + fmaxf(F, 0.0f);
+    for (int i = 0; i &lt; N; i++) {
+        float ae = aE, aw = aW, sp = 0.0f, su = 0.0f;
+        /* Boundary faces: diffusion over half a cell, convection upwinded for
+         * every scheme.  (Taking the known face value for the outflow, the
+         * textbook central form, gives a coefficient 2D - F that vanishes
+         * at cell Pe 2 and cuts the cell off from its boundary.)            */
+        if (i == 0) {                  /* west face is the boundary, half a cell away */
+            float Db = 2.0f * D;
+            float ab = Db + fmaxf(F, 0.0f);
+            aw = 0.0f; sp -= ab; su += ab * phiA;
+        }
+        if (i == N - 1) {
+            float Db = 2.0f * D;
+            float ab = Db + fmaxf(-F, 0.0f);
+            ae = 0.0f; sp -= ab; su += ab * phiB;
+        }
+        float ap = aw + ae - sp;           /* continuity: Fe - Fw = 0 adds nothing */
+        a[i] = -aw; b[i] = ap; c[i] = -ae; d[i] = su;
+    }
+    return tdma(N, a, b, c, d, phi);
+}
+
+/* Cell Peclet number check a controller or script can apply before trusting
+ * a central-difference result: returns 1 if |F dx / Gamma| &lt;= 2.           */
+static int cd_central_ok(int N, float L, float F, float G) { return fabsf(F * (L / N) / G) &lt;= 2.0f; }
+</code></pre>
+
+<p>The harness compares the solver with the exact solution, for three Péclet numbers on 10 and 40 cells. It reports the mean absolute error over the cells, and the minimum value when a scheme undershoots below the boundary value of zero.</p>
+
+<pre><code>N = 10 cells
+  Pe    5 (cell Pe 0.50, central ok):  central 0.0037  upwind 0.0318  hybrid 0.0037  power law 0.0055
+  Pe   20 (cell Pe 2.00, central ok):  central 0.0190  upwind 0.0324  hybrid 0.0190  power law 0.0156
+  Pe   50 (cell Pe 5.00, central may oscillate):  central 0.0418 (min -0.122)  upwind 0.0260  hybrid 0.0204  power law 0.0205
+N = 40 cells
+  Pe    5 (cell Pe 0.12, central ok):  central 0.0002  upwind 0.0096  hybrid 0.0002  power law 0.0004
+  Pe   20 (cell Pe 0.50, central ok):  central 0.0010  upwind 0.0105  hybrid 0.0010  power law 0.0015
+  Pe   50 (cell Pe 1.25, central ok):  central 0.0028  upwind 0.0089  hybrid 0.0028  power law 0.0029
+</code></pre>
+
+<h3>6.2 What the solver shows</h3>
+<p>At a cell Péclet number of 0.5, central differencing is about nine times as accurate as upwind (0.0037 against 0.0318 on 10 cells). Refining from 10 to 40 cells reduces the central error by a factor of about 18 and the upwind error by about 3.3, consistent with second-order and first-order accuracy. At a cell Péclet number of 5, the central scheme undershoots to −0.122, a value outside the range of the boundary values that the exact solution can never reach, while upwind, hybrid and power law stay bounded. On 40 cells at Pe 50 the cell Péclet number falls to 1.25, and central and hybrid give the same, lowest error. The hybrid and power-law schemes behave like central differencing when the cell Péclet number is small and like upwind when it is large, which is why they were common defaults in early codes.</p>
+
+<p>One implementation detail matters. At the boundary faces, the module upwinds convection for every scheme. With the textbook central treatment of an outflow boundary, the boundary coefficient is \(2D - F\), which falls to zero at a cell Péclet number of 2 and cuts the last cell off from its boundary value. A first version of this module used it, and its largest central error at Pe 20 on 10 cells was 0.368, almost three times the 0.132 of upwind, entirely because of the boundary.</p>
+
+<h3>6.3 CFD and embedded control</h3>
+<p>Full CFD does not run on an appliance controller, but its results often end up there:</p>
+<ul>
+<li><strong>Sensor placement.</strong> A thermostat or NTC sensor should sit where its reading represents the quantity being controlled. CFD shows where air from a cold evaporator or a hot element passes, and so where a sensor would be misleading.</li>
+<li><strong>Look-up tables and reduced-order models.</strong> Fan speed against airflow, element temperature against airflow and power, or compartment temperatures against damper position can be computed by CFD and stored as tables or simple fits.</li>
+<li><strong>Fault detection.</strong> A blocked filter or vent changes the relation between fan speed, current and temperature. CFD and test define the expected relation, and firmware flags departures from it.</li>
+<li><strong>Checks before trusting a result.</strong> The function <code>cd_central_ok()</code> applies the cell-Péclet test; the same kind of guard, on a test rig or in a design script, stops a model being used outside the range where it is valid.</li>
+</ul>
+
+<h2 id="7-materials-and-manufacturing">7. Materials and manufacturing</h2>
+
+<h3>7.1 Material properties</h3>
+<p>CFD needs the density, viscosity, specific heat and conductivity of each fluid and solid, and how they vary with temperature. For air between room temperature and an oven's 250 °C, viscosity and conductivity rise and density falls considerably; tables such as those in Bergman and colleagues give the values <sup class="cite">[<a href="#ref6">6</a>]</sup>. Using room-temperature properties in a hot region is a common and avoidable error. Solids need conductivity, and surfaces need emissivity where radiation matters: polished stainless steel and a black enamel oven cavity behave very differently.</p>
+
+<h3>7.2 Surface roughness</h3>
+<p>Moulded plastic ducts are hydraulically smooth for most appliance flows, but cast, sintered or coated surfaces may not be, and a fouled filter or a lint-coated duct changes the losses entirely. Wall roughness can be specified in the wall treatment, and its effect checked as part of a sensitivity study.</p>
+
+<h3>7.3 Manufacturing simulation is also CFD</h3>
+<p>Injection-moulding simulation, used for nearly every plastic part in an appliance, solves the flow of a hot, shear-thinning polymer melt into a cooling mould. It predicts fill pattern, weld lines, air traps, pressure, shrinkage and warpage. The same ideas apply: a mesh, a material model, boundary conditions, and validation against short shots from the real tool. Article 083 returns to design for manufacture.</p>
+
+<h3>7.4 Tolerances and variation</h3>
+<p>A fan tip gap, a duct seam or a filter's resistance varies from unit to unit. CFD normally models the nominal product; a few runs at the tolerance limits show whether variation matters. If the tip gap at its maximum reduces airflow by more than the design margin, the tolerance must be tightened or the design made less sensitive.</p>
+
+<h2 id="8-mathematical-modeling">8. Mathematical modeling</h2>
+
+<p>The Python model performs four checks: verification of a channel-flow calculation against its exact solution; a lid-driven cavity compared with the benchmark of Ghia and colleagues <sup class="cite">[<a href="#ref5">5</a>]</sup>; central and upwind schemes for convection–diffusion; and the first-cell heights of Table 3.</p>
+
+<pre><code># cfd.py - computational fluid dynamics in miniature: code verification on
+# channel flow with a known solution (observed order, Richardson
+# extrapolation, grid convergence index), a lid-driven cavity compared with
+# the benchmark of Ghia et al. (1982), upwind and central schemes for
+# convection-diffusion, and first-cell sizes for turbulence models in an
+# appliance duct.
+import numpy as np
+
+# ---------- 1. verification on plane channel flow ----------
+print(&quot;1. Plane channel flow, half-height h = 5 mm, air, dp/dx = -2 Pa/m: u(y) = G/(2 mu) (h^2 - y^2); FD solution on N cells&quot;)
+MU, RHO = 1.81e-5, 1.20
+h, G = 0.005, 2.0
+def channel(N):
+    y = np.linspace(-h, h, N + 1); dy = y[1] - y[0]
+    A = np.zeros((N - 1, N - 1)); b = np.full(N - 1, -G / MU * dy * dy)
+    for i in range(N - 1):
+        A[i, i] = -2
+        if i &gt; 0: A[i, i - 1] = 1
+        if i &lt; N - 2: A[i, i + 1] = 1
+    u = np.zeros(N + 1); u[1:-1] = np.linalg.solve(A, b)
+    q = np.sum((u[1:] + u[:-1]) / 2) * dy                     # flow per unit width, trapezoid rule
+    return y, u, q
+q_exact = 2 * G * h ** 3 / (3 * MU)
+qs = {}
+for N in (4, 8, 16, 32):
+    y, u, q = channel(N); qs[N] = q
+    print(f&quot;  N = {N:2d}: centre {u[N//2]:6.4f} m/s (exact {G*h*h/(2*MU):6.4f}), flow {q*1e3:7.4f} L/(s m), error {abs(q-q_exact)/q_exact*100:6.3f} %&quot;)
+p_obs = np.log((qs[8] - qs[16]) / (qs[16] - qs[32])) / np.log(2)
+q_rich = qs[32] + (qs[32] - qs[16]) / (2 ** p_obs - 1)
+gci = 1.25 * abs((qs[32] - qs[16]) / qs[32]) / (2 ** p_obs - 1)
+print(f&quot;  observed order {p_obs:4.2f}; Richardson extrapolation {q_rich*1e3:7.4f} (exact {q_exact*1e3:7.4f}); GCI on the finest grid (Fs 1.25) {gci*100:5.3f} %&quot;)
+
+# ---------- 2. lid-driven cavity, Re = 100 ----------
+print(&quot;\n2. Lid-driven square cavity, Re = 100, stream function and vorticity on an n x n grid&quot;)
+GHIA = (-0.21090, 0.4531)          # minimum u on the vertical centreline and its height (Ghia et al. 1982, Re 100)
+def cavity(n, Re=100.0, iters=20000):
+    dx = 1.0 / (n - 1)
+    psi = np.zeros((n, n)); w = np.zeros((n, n))
+    dt = 0.2 * min(dx * dx * Re / 4, dx)
+    for it in range(iters):
+        w[-1, :] = -2 * psi[-2, :] / dx ** 2 - 2 / dx          # lid at the top row moves at u = 1
+        w[0, :] = -2 * psi[1, :] / dx ** 2
+        w[:, 0] = -2 * psi[:, 1] / dx ** 2
+        w[:, -1] = -2 * psi[:, -2] / dx ** 2
+        u = (psi[2:, 1:-1] - psi[:-2, 1:-1]) / (2 * dx)
+        v = -(psi[1:-1, 2:] - psi[1:-1, :-2]) / (2 * dx)
+        lap = (w[2:, 1:-1] + w[:-2, 1:-1] + w[1:-1, 2:] + w[1:-1, :-2] - 4 * w[1:-1, 1:-1]) / dx ** 2
+        dwdx = (w[1:-1, 2:] - w[1:-1, :-2]) / (2 * dx); dwdy = (w[2:, 1:-1] - w[:-2, 1:-1]) / (2 * dx)
+        w_old = w[1:-1, 1:-1].copy()
+        w[1:-1, 1:-1] += dt * (-u * dwdx - v * dwdy + lap / Re)
+        for _ in range(3):                                       # a few Jacobi sweeps for psi each step
+            psi[1:-1, 1:-1] = 0.25 * (psi[2:, 1:-1] + psi[:-2, 1:-1] + psi[1:-1, 2:] + psi[1:-1, :-2] + dx * dx * w[1:-1, 1:-1])
+        if it &gt; 500 and np.max(np.abs(w[1:-1, 1:-1] - w_old)) &lt; 1e-6 * dt * 1000: break
+    uc = np.zeros(n); j = n // 2
+    uc[1:-1] = (psi[2:, j] - psi[:-2, j]) / (2 * dx); uc[-1] = 1.0
+    k = np.argmin(uc)
+    return np.linspace(0, 1, n), uc, uc[k], k * dx, it
+for n in (17, 33, 41):
+    y, uc, umin, ymin, it = cavity(n)
+    print(f&quot;  {n} x {n}: minimum centreline u {umin:8.5f} at y {ymin:5.3f} ({it} steps); Ghia {GHIA[0]:8.5f} at {GHIA[1]:5.4f}; difference {abs(umin-GHIA[0])/abs(GHIA[0])*100:5.1f} %&quot;)
+
+# ---------- 3. convection-diffusion schemes ----------
+print(&quot;\n3. 1D convection-diffusion, phi(0) = 0, phi(1) = 1: exact (exp(Pe x) - 1)/(exp(Pe) - 1); 10 cells&quot;)
+def cd(Pe, N, scheme):
+    x = np.linspace(0, 1, N + 1); P = Pe / N                     # cell Peclet number
+    A = np.zeros((N - 1, N - 1)); b = np.zeros(N - 1)
+    for i in range(N - 1):
+        if scheme == &quot;central&quot;: aw, ae = 1 + P / 2, 1 - P / 2
+        else: aw, ae = 1 + max(P, 0), 1 + max(-P, 0)
+        A[i, i] = -(aw + ae)
+        if i &gt; 0: A[i, i - 1] = aw
+        if i &lt; N - 2: A[i, i + 1] = ae
+        else: b[i] = -ae
+    phi = np.concatenate(([0.0], np.linalg.solve(A, b), [1.0]))
+    ex = (np.exp(Pe * x) - 1) / (np.exp(Pe) - 1)
+    return x, phi, ex
+for Pe in (5, 20, 50):
+    row = f&quot;  Pe {Pe:2d} (cell Pe {Pe/10:3.1f}):&quot;
+    for s in (&quot;central&quot;, &quot;upwind&quot;):
+        x, phi, ex = cd(Pe, 10, s)
+        row += f&quot;  {s} max error {np.max(np.abs(phi-ex)):5.3f}, min value {phi.min():6.3f};&quot;
+    print(row.rstrip(&quot;;&quot;))
+
+# ---------- 4. first cell size ----------
+print(&quot;\n4. First cell height for y+ = 1 and 30 in a 40 x 40 mm air duct (Blasius cf = 0.079 Re^-0.25)&quot;)
+NU = MU / RHO
+for V in (1.0, 3.0, 8.0):
+    Dh = 0.040; Re = V * Dh / NU
+    cf = 0.079 * Re ** -0.25
+    ut = V * np.sqrt(cf / 2)
+    print(f&quot;  {V:3.1f} m/s: Re {Re:6.0f}, u_tau {ut:5.3f} m/s, y for y+ = 1: {NU/ut*1e6:5.0f} um, y+ = 30: {30*NU/ut*1e3:5.2f} mm&quot;)
+</code></pre>
+
+<pre><code>1. Plane channel flow, half-height h = 5 mm, air, dp/dx = -2 Pa/m: u(y) = G/(2 mu) (h^2 - y^2); FD solution on N cells
+  N =  4: centre 1.3812 m/s (exact 1.3812), flow  8.6326 L/(s m), error  6.250 %
+  N =  8: centre 1.3812 m/s (exact 1.3812), flow  9.0642 L/(s m), error  1.562 %
+  N = 16: centre 1.3812 m/s (exact 1.3812), flow  9.1721 L/(s m), error  0.391 %
+  N = 32: centre 1.3812 m/s (exact 1.3812), flow  9.1991 L/(s m), error  0.098 %
+  observed order 2.00; Richardson extrapolation  9.2081 (exact  9.2081); GCI on the finest grid (Fs 1.25) 0.122 %
+
+2. Lid-driven square cavity, Re = 100, stream function and vorticity on an n x n grid
+  17 x 17: minimum centreline u -0.17572 at y 0.500 (1019 steps); Ghia -0.21090 at 0.4531; difference  16.7 %
+  33 x 33: minimum centreline u -0.20407 at y 0.469 (2649 steps); Ghia -0.21090 at 0.4531; difference   3.2 %
+  41 x 41: minimum centreline u -0.20731 at y 0.475 (4151 steps); Ghia -0.21090 at 0.4531; difference   1.7 %
+
+3. 1D convection-diffusion, phi(0) = 0, phi(1) = 1: exact (exp(Pe x) - 1)/(exp(Pe) - 1); 10 cells
+  Pe  5 (cell Pe 0.5):  central max error 0.007, min value  0.000;  upwind max error 0.071, min value  0.000
+  Pe 20 (cell Pe 2.0):  central max error 0.135, min value -0.000;  upwind max error 0.198, min value  0.000
+  Pe 50 (cell Pe 5.0):  central max error 0.436, min value -0.429;  upwind max error 0.160, min value  0.000
+
+4. First cell height for y+ = 1 and 30 in a 40 x 40 mm air duct (Blasius cf = 0.079 Re^-0.25)
+  1.0 m/s: Re   2652, u_tau 0.074 m/s, y for y+ = 1:   203 um, y+ = 30:  6.10 mm
+  3.0 m/s: Re   7956, u_tau 0.194 m/s, y for y+ = 1:    78 um, y+ = 30:  2.33 mm
+  8.0 m/s: Re  21215, u_tau 0.458 m/s, y for y+ = 1:    33 um, y+ = 30:  0.99 mm
+</code></pre>
+
+<h3>8.1 Code verification on channel flow</h3>
+<p>Fully developed laminar flow between parallel plates, a model of a narrow air gap, has the exact parabolic profile</p>
+\[ u(y) = \frac{G}{2\mu}\left(h^2 - y^2\right), \qquad q = \frac{2 G h^3}{3 \mu} \]
+<p>for a pressure gradient \(G = -dp/dx\) and half-height \(h\). With \(h = 5\) mm and \(G = 2\) Pa/m, the centre speed is 1.3812 m/s. The second-order finite-difference scheme reproduces the nodal velocities exactly, because the solution is a quadratic, but the flow rate computed by the trapezoid rule has an error that falls from 6.25 % on 4 cells to 0.098 % on 32 cells.</p>
+
+<p>From three grids with refinement ratio \(r\), the observed order of accuracy is</p>
+\[ p = \frac{\ln\left[(f_3 - f_2)/(f_2 - f_1)\right]}{\ln r} \]
+<p>where \(f_1\) is the finest-grid result. The model finds \(p = 2.00\), matching the formal order: this is code verification, the check that the code solves its equations as designed. Richardson extrapolation estimates the grid-independent value:</p>
+\[ f_{\text{exact}} \approx f_1 + \frac{f_1 - f_2}{r^p - 1} \]
+<p>It gives 9.2081 L/(s·m), equal to the exact value to the digits printed.</p>
+
+<h3>8.2 The grid convergence index</h3>
+<p>Roache proposed the grid convergence index (GCI) as a uniform way to report grid refinement studies, based on generalized Richardson extrapolation <sup class="cite">[<a href="#ref7">7</a>]</sup>:</p>
+\[ \text{GCI} = \frac{F_s \, |\varepsilon|}{r^p - 1}, \qquad \varepsilon = \frac{f_2 - f_1}{f_1} \]
+<p>The safety factor \(F_s\) is chosen by the user: smaller values are used when three or more grids confirm the observed order, larger values when only two grids are available. With \(F_s = 1.25\), the channel flow's finest grid has a GCI of 0.122 %, and the true error is 0.098 %, inside the band.</p>
+
+<h3>8.3 Convection schemes and the cell Péclet number</h3>
+<p>One-dimensional steady convection–diffusion with \(\phi(0) = 0\) and \(\phi(1) = 1\) has the exact solution</p>
+\[ \phi(x) = \frac{e^{Pe\,x} - 1}{e^{Pe} - 1} \]
+<p>With central differencing, the coefficient \(a_E = D - F/2\) becomes negative when the cell Péclet number \(P = F/D\) exceeds 2. A negative neighbour coefficient means that raising a neighbour's value lowers this cell's value, which is unphysical and produces oscillations. The Python model shows this clearly in its node-based version: at \(Pe = 50\) on 10 cells, the central solution swings down to −0.429 while the exact solution never falls below zero (Figure 2). Upwind differencing keeps all coefficients positive and the solution bounded, but adds numerical diffusion of order \(F\Delta x/2\), which smears gradients. At \(Pe = 5\), where the cell Péclet number is 0.5, central differencing has an error of 0.007 against upwind's 0.071.</p>
+
+<figure><svg viewBox="0 0 620 300" role="img" aria-label="Convection-diffusion profiles at Peclet 50 on 10 cells: exact, central with oscillation and upwind">
+<line x1="70" y1="250" x2="560" y2="250" class="stroke"/><line x1="70" y1="30" x2="70" y2="250" class="stroke"/><line x1="70" y1="250" x2="70" y2="255" class="stroke"/><text x="70" y="270" text-anchor="middle" font-size="12" class="muted">0.0</text><line x1="168" y1="250" x2="168" y2="255" class="stroke"/><text x="168" y="270" text-anchor="middle" font-size="12" class="muted">0.2</text><line x1="266" y1="250" x2="266" y2="255" class="stroke"/><text x="266" y="270" text-anchor="middle" font-size="12" class="muted">0.4</text><line x1="364" y1="250" x2="364" y2="255" class="stroke"/><text x="364" y="270" text-anchor="middle" font-size="12" class="muted">0.6</text><line x1="462" y1="250" x2="462" y2="255" class="stroke"/><text x="462" y="270" text-anchor="middle" font-size="12" class="muted">0.8</text><line x1="560" y1="250" x2="560" y2="255" class="stroke"/><text x="560" y="270" text-anchor="middle" font-size="12" class="muted">1.0</text><text x="62" y="254" text-anchor="end" font-size="12" class="muted">-0.5</text><text x="62" y="181" text-anchor="end" font-size="12" class="muted">0.0</text><text x="62" y="107" text-anchor="end" font-size="12" class="muted">0.5</text><text x="62" y="34" text-anchor="end" font-size="12" class="muted">1.0</text><text x="315" y="290" text-anchor="middle" font-size="13" class="ffg">position x / L</text><text x="18" y="140" text-anchor="middle" font-size="13" class="ffg" transform="rotate(-90 18 140)">phi</text><line x1="70" y1="176.7" x2="560" y2="176.7" class="stroke" stroke-dasharray="3 3" opacity="0.5"/><polyline points="70.0,176.7 72.5,176.7 74.9,176.7 77.3,176.7 79.8,176.7 82.2,176.7 84.7,176.7 87.2,176.7 89.6,176.7 92.0,176.7 94.5,176.7 97.0,176.7 99.4,176.7 101.8,176.7 104.3,176.7 106.8,176.7 109.2,176.7 111.7,176.7 114.1,176.7 116.5,176.7 119.0,176.7 121.4,176.7 123.9,176.7 126.3,176.7 128.8,176.7 131.2,176.7 133.7,176.7 136.2,176.7 138.6,176.7 141.1,176.7 143.5,176.7 145.9,176.7 148.4,176.7 150.9,176.7 153.3,176.7 155.8,176.7 158.2,176.7 160.7,176.7 163.1,176.7 165.6,176.7 168.0,176.7 170.4,176.7 172.9,176.7 175.3,176.7 177.8,176.7 180.2,176.7 182.7,176.7 185.2,176.7 187.6,176.7 190.1,176.7 192.5,176.7 194.9,176.7 197.4,176.7 199.8,176.7 202.3,176.7 204.8,176.7 207.2,176.7 209.7,176.7 212.1,176.7 214.5,176.7 217.0,176.7 219.4,176.7 221.9,176.7 224.3,176.7 226.8,176.7 229.2,176.7 231.7,176.7 234.2,176.7 236.6,176.7 239.1,176.7 241.5,176.7 243.9,176.7 246.4,176.7 248.8,176.7 251.3,176.7 253.8,176.7 256.2,176.7 258.6,176.7 261.1,176.7 263.6,176.7 266.0,176.7 268.5,176.7 270.9,176.7 273.4,176.7 275.8,176.7 278.2,176.7 280.7,176.7 283.1,176.7 285.6,176.7 288.1,176.7 290.5,176.7 293.0,176.7 295.4,176.7 297.9,176.7 300.3,176.7 302.8,176.7 305.2,176.7 307.6,176.7 310.1,176.7 312.6,176.7 315.0,176.7 317.4,176.7 319.9,176.7 322.4,176.7 324.8,176.7 327.2,176.7 329.7,176.7 332.2,176.7 334.6,176.7 337.1,176.7 339.5,176.7 342.0,176.7 344.4,176.7 346.9,176.7 349.3,176.7 351.8,176.7 354.2,176.7 356.6,176.7 359.1,176.7 361.6,176.7 364.0,176.7 366.4,176.7 368.9,176.7 371.4,176.7 373.8,176.7 376.2,176.7 378.7,176.7 381.1,176.7 383.6,176.7 386.1,176.7 388.5,176.7 390.9,176.7 393.4,176.7 395.9,176.7 398.3,176.7 400.8,176.7 403.2,176.7 405.7,176.7 408.1,176.7 410.6,176.7 413.0,176.7 415.4,176.7 417.9,176.7 420.3,176.7 422.8,176.7 425.2,176.7 427.7,176.7 430.1,176.7 432.6,176.7 435.1,176.7 437.5,176.7 439.9,176.7 442.4,176.7 444.9,176.7 447.3,176.7 449.8,176.7 452.2,176.7 454.7,176.7 457.1,176.7 459.6,176.7 462.0,176.7 464.5,176.7 466.9,176.7 469.4,176.7 471.8,176.6 474.3,176.6 476.7,176.6 479.1,176.6 481.6,176.6 484.1,176.6 486.5,176.6 488.9,176.6 491.4,176.5 493.9,176.5 496.3,176.4 498.8,176.4 501.2,176.3 503.6,176.2 506.1,176.1 508.6,175.9 511.0,175.7 513.5,175.4 515.9,175.0 518.4,174.6 520.8,174.0 523.2,173.2 525.7,172.2 528.2,171.0 530.6,169.4 533.0,167.3 535.5,164.6 538.0,161.2 540.4,156.8 542.8,151.2 545.3,143.9 547.8,134.6 550.2,122.7 552.6,107.4 555.1,87.7 557.5,62.4 560.0,30.0" fill="none" class="stroke" stroke-width="2.3" opacity="0.75"/><polyline points="70.0,176.7 119.0,176.8 168.0,176.5 217.0,177.1 266.0,175.8 315.0,178.8 364.0,171.7 413.0,188.2 462.0,149.8 511.0,239.6 560.0,30.0" fill="none" class="hot" stroke-width="2.0" /><circle cx="70.0" cy="176.7" r="3.5" class="fhot"/><circle cx="119.0" cy="176.8" r="3.5" class="fhot"/><circle cx="168.0" cy="176.5" r="3.5" class="fhot"/><circle cx="217.0" cy="177.1" r="3.5" class="fhot"/><circle cx="266.0" cy="175.8" r="3.5" class="fhot"/><circle cx="315.0" cy="178.8" r="3.5" class="fhot"/><circle cx="364.0" cy="171.7" r="3.5" class="fhot"/><circle cx="413.0" cy="188.2" r="3.5" class="fhot"/><circle cx="462.0" cy="149.8" r="3.5" class="fhot"/><circle cx="511.0" cy="239.6" r="3.5" class="fhot"/><circle cx="560.0" cy="30.0" r="3.5" class="fhot"/><polyline points="70.0,176.7 119.0,176.7 168.0,176.7 217.0,176.7 266.0,176.7 315.0,176.6 364.0,176.6 413.0,176.0 462.0,172.6 511.0,152.2 560.0,30.0" fill="none" class="cold" stroke-width="2.0" /><circle cx="70.0" cy="176.7" r="3.5" class="fcold"/><circle cx="119.0" cy="176.7" r="3.5" class="fcold"/><circle cx="168.0" cy="176.7" r="3.5" class="fcold"/><circle cx="217.0" cy="176.7" r="3.5" class="fcold"/><circle cx="266.0" cy="176.7" r="3.5" class="fcold"/><circle cx="315.0" cy="176.6" r="3.5" class="fcold"/><circle cx="364.0" cy="176.6" r="3.5" class="fcold"/><circle cx="413.0" cy="176.0" r="3.5" class="fcold"/><circle cx="462.0" cy="172.6" r="3.5" class="fcold"/><circle cx="511.0" cy="152.2" r="3.5" class="fcold"/><circle cx="560.0" cy="30.0" r="3.5" class="fcold"/><text x="276" y="221" text-anchor="start" font-size="11" class="fhot">central: wiggles below zero</text><text x="217" y="144" text-anchor="start" font-size="11" class="fcold">upwind: smooth but smeared</text><text x="90" y="42" text-anchor="start" font-size="11" class="ffg">grey line: exact solution</text>
+</svg>
+<figcaption>Figure 2. Convection–diffusion at Pe = 50 on 10 cells (cell Pe = 5), from the Python model. The exact solution stays at zero until a thin layer at the outlet; central differencing oscillates below zero; upwind is bounded but spreads the layer over several cells.</figcaption>
+</figure>
+
+<p>Modern codes resolve the dilemma with higher-order upwind-biased schemes and limiters, which are second-order in smooth regions and fall back to bounded behaviour near steep gradients. The practical lesson for appliance work is to use a second-order scheme for final results and to refine the mesh where the solution changes rapidly, rather than relying on first-order upwind, whose numerical diffusion can hide a jet's real spreading or a thermal boundary layer's real thickness.</p>
+
+<h3>8.4 The lid-driven cavity</h3>
+<p>Flow in a square cavity whose top wall slides at constant speed is a standard benchmark for incompressible solvers. The model solves it at \(Re = 100\) in stream-function and vorticity form, with explicit time steps to the steady state:</p>
+\[ \nabla^2 \psi = -\omega, \qquad \frac{\partial \omega}{\partial t} + u \frac{\partial \omega}{\partial x} + v \frac{\partial \omega}{\partial y} = \frac{1}{Re} \nabla^2 \omega \]
+<p>The benchmark value commonly quoted from the tables of Ghia and colleagues for this case is a minimum horizontal velocity of −0.21090 on the vertical centreline, at a height of about 0.453 <sup class="cite">[<a href="#ref5">5</a>]</sup>. The model gives −0.17572 on 17 × 17, −0.20407 on 33 × 33 and −0.20731 on 41 × 41 grids. The difference falls as the grid is refined, as it should, but the location of the minimum is quantized by the grid and the wall vorticity condition is only first-order accurate, so even the finest grid is still 1.7 % away. A benchmark comparison of this kind is solution verification and a check of the whole implementation; it is not a validation of the physics, because the benchmark is itself a computation.</p>
+
+<h3>8.5 Time-step limits</h3>
+<p>Explicit time-stepping is stable only for small enough steps. The Courant number \(C = u \Delta t / \Delta x\) limits convection and the diffusion number \(\nu \Delta t / \Delta x^2\) limits diffusion. The cavity model takes its time step as 0.2 times the smaller of the convective and diffusive limits, which is why its step count rises from about 1,000 to about 4,150 as the grid is refined from 17 to 41 points across. Implicit methods relax these limits for steady problems and are the usual choice in commercial codes.</p>
+
+<h2 id="9-performance-and-optimization">9. Performance and optimization</h2>
+
+<h3>9.1 Choosing what to compute</h3>
+<p>The quantity of interest decides how much of the product must be modelled and how fine the mesh must be. An airflow total converges on a coarser mesh than a peak temperature on a heating element, and a pressure drop converges faster than a flow separation point. A good study names its quantities of interest at the start and monitors them during the solution, stopping only when they are steady, not merely when residuals have fallen by a fixed factor.</p>
+
+<h3>9.2 Design studies</h3>
+<p>Once a baseline is verified and validated, CFD is used to compare variants: duct shapes, baffle positions, fan speeds, vent sizes. Differences between variants are often more reliable than absolute values, because some modelling errors are common to all variants. Design-of-experiments methods choose a small set of runs to fit a response surface; adjoint methods compute the sensitivity of a quantity of interest to every surface point in one extra solution, and so point to where a shape change would help most.</p>
+
+<h3>9.3 Run time</h3>
+<table>
+<caption>Table 4. Ways to reduce CFD run time</caption>
+<tr><th>Measure</th><th>Effect</th><th>Risk</th></tr>
+<tr><td>Exploit symmetry or periodicity</td><td>Halves or quarters the domain</td><td>Real flows may be asymmetric</td></tr>
+<tr><td>Local refinement only where needed</td><td>Far fewer cells than uniform refinement</td><td>Needs a first solution to know where</td></tr>
+<tr><td>Fan as a pressure jump, filter as porous medium</td><td>Removes small, costly geometry</td><td>Loses detail of the component's own flow</td></tr>
+<tr><td>Steady RANS instead of transient</td><td>Orders of magnitude cheaper</td><td>May not converge for genuinely unsteady flows</td></tr>
+<tr><td>Parallel computing</td><td>Shorter elapsed time</td><td>Licence cost, communication overhead</td></tr>
+</table>
+
+<h3>9.4 Algorithm efficiency</h3>
+<p>The tridiagonal solve in the C module takes about \(8N\) floating-point operations, against about \(N^3/3\) for a general dense solver: for 256 cells, roughly 2,000 operations against 5.6 million. Large three-dimensional problems use iterative solvers and multigrid acceleration, which smooth errors on a hierarchy of coarser grids and make the work per cell nearly independent of the problem size. Ghia and colleagues used a multigrid method to reach the fine grids of their benchmark <sup class="cite">[<a href="#ref5">5</a>]</sup>.</p>
+
+<h2 id="10-reliability-and-failure-modes">10. Reliability and failure modes</h2>
+
+<h3>10.1 Sources of error</h3>
+<table>
+<caption>Table 5. Where CFD errors come from</caption>
+<tr><th>Source</th><th>Example</th><th>How to detect or reduce it</th></tr>
+<tr><td>Discretization</td><td>Mesh too coarse, first-order scheme</td><td>Grid study, observed order, GCI</td></tr>
+<tr><td>Iteration</td><td>Solution stopped before converged</td><td>Monitor quantities of interest, tighter tolerances</td></tr>
+<tr><td>Round-off</td><td>Single precision with large values</td><td>Double precision for large or stiff problems</td></tr>
+<tr><td>Model form</td><td>Turbulence model unsuited to the flow</td><td>Validation, comparison of models</td></tr>
+<tr><td>Inputs</td><td>Wrong fan curve, filter loss, heat load</td><td>Measure inputs, sensitivity study</td></tr>
+<tr><td>Geometry</td><td>Simplification removed a controlling feature</td><td>Review simplifications, compare with detailed sub-model</td></tr>
+<tr><td>User error</td><td>Wrong units, wrong boundary condition type</td><td>Checklists, independent review, simple sanity checks</td></tr>
+</table>
+
+<h3>10.2 Verification and validation</h3>
+<p>Verification asks whether the equations are solved correctly; validation asks whether they are the right equations. The approach of ASME V&amp;V 20 compares a simulation result \(S\) with an experimental value \(D\) at validation points and quantifies the accuracy of the simulation from that comparison, taking into account the numerical, input and experimental uncertainties <sup class="cite">[<a href="#ref1">1</a>]</sup>. The comparison error is</p>
+\[ E = S - D \]
+<p>and a validation uncertainty combines the numerical uncertainty (for example from the GCI), the uncertainty from simulation inputs, and the experimental uncertainty. If \(|E|\) is much larger than that combined uncertainty, the model has an error that the uncertainties do not explain, most often from the turbulence model, geometry or boundary conditions.</p>
+
+<h3>10.3 Signs that a result is not trustworthy</h3>
+<ul>
+<li>Mass, energy or momentum imbalance between inlets and outlets above a fraction of a per cent.</li>
+<li>Residuals that stall or oscillate, or quantities of interest still drifting.</li>
+<li>Values outside physical bounds, such as temperatures below the coldest boundary, as in the central scheme's undershoot.</li>
+<li>A large change in the answer with a modest change in mesh.</li>
+<li>Results that differ in sign or order of magnitude from a hand calculation.</li>
+</ul>
+
+<h3>10.4 Flows that RANS models handle poorly</h3>
+<p>Steady RANS models are least reliable for strongly separated flows, swirling flows, transition between laminar and turbulent flow, buoyant plumes and natural convection in enclosures, and flows dominated by large unsteady structures. Many appliance flows fall into these categories: the plume over a hob, natural convection in a refrigerator with the fan off, and the transitional flow in slow, narrow channels. Validation and a comparison of turbulence models are essential there.</p>
+
+<h2 id="11-safety-and-regulatory">11. Safety and regulatory</h2>
+
+<h3>11.1 Simulation supports tests; it does not replace them</h3>
+<p>Appliance safety standards are written around physical tests. IEC 60335-1 sets out general safety requirements for household appliances, including heating tests that limit temperature rises of windings, surfaces and materials <sup class="cite">[<a href="#ref8">8</a>]</sup>. CFD can predict those temperatures early and show which parts are close to their limits, so that the physical heating test is passed at the first attempt, but compliance is shown by the test.</p>
+
+<h3>11.2 Where CFD helps with safety</h3>
+<ul>
+<li>Predicting surface temperatures of handles, doors and housings that users touch.</li>
+<li>Locating hot spots on insulation, wiring and plastics near heating elements.</li>
+<li>Checking airflow paths under abnormal conditions, such as a blocked inlet or a stalled fan, before abnormal-operation tests.</li>
+<li>Dispersion of refrigerant in a kitchen after a leak from an appliance using a flammable refrigerant, to support placement of openings and design of ventilation.</li>
+<li>Combustion appliances, where flue gas flow and air supply are safety-critical.</li>
+</ul>
+
+<h3>11.3 Documentation</h3>
+<p>When simulation results support a safety argument, they should be traceable: the geometry revision, mesh, models, inputs, solver version, convergence and the grid study. This is the same discipline as for test reports, and it lets a reviewer check how much weight the simulation can bear.</p>
+
+<h2 id="12-case-study-the-oven-that-browned-one-corner">12. Case study: the oven that browned one corner</h2>
+
+<p><em>This case is illustrative; the details are representative of the kind of problem CFD is used to solve, not a report of a specific product.</em></p>
+
+<p>A convection oven browned food unevenly: one rear corner of the tray was consistently darker. The team built a CFD model of the cavity with the fan as a rotating reference frame, the heating ring as a heat source and the tray as a solid. The first model, on a coarse mesh with wall functions and first-order upwind convection, showed a smooth, symmetric pattern and gave no explanation.</p>
+
+<p>The team then followed the checks in this article. A grid study showed that the heat transfer coefficient on the tray changed by more than 20 % between the two finest meshes, so the coarse results could not be trusted. Switching to second-order convection and refining the mesh near the fan outlet and the tray, with the first cell at \(y^+\) near 1 on the tray, revealed what the upwind scheme's numerical diffusion had hidden: the air leaving the fan formed a jet that attached to one side wall and reached the tray's rear corner at a higher speed than elsewhere. Heat flux sensors on a test tray confirmed the pattern within the combined uncertainty.</p>
+
+<p>The fix was a slotted baffle in front of the fan whose slot widths were varied in a series of verified CFD runs. The final design reduced the spread of heat transfer coefficient across the tray substantially in simulation, and baking tests confirmed more even browning. Three points stand out: the coarse, diffusive model was wrong in a way that looked plausible; verification exposed it before it misled the design; and validation with a small number of measurements gave confidence in the final variant.</p>
+
+<h2 id="13-exercises-and-trivia">13. Exercises and trivia</h2>
+
+<h3>Exercises</h3>
+
+<div class="exercise"><p class="q">Exercise 1. Air with a thermal diffusivity of \(2.2 \times 10^{-5}\) m²/s flows at 2 m/s through cells 1 mm long. What is the cell Péclet number for temperature, and is central differencing safe?</p>
+<details class="solution"><summary>Solution</summary><p>\(P = u\,\Delta x/\alpha = 2 \times 0.001 / 2.2\times10^{-5} \approx 91\). That is far above 2, so central differencing would oscillate unless the mesh is refined by a factor of about 45 or a bounded scheme is used.</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 2. Three grids with refinement ratio 2 give flow rates 9.0642, 9.1721 and 9.1991 (finest). What is the observed order of accuracy?</p>
+<details class="solution"><summary>Solution</summary><p>\(p = \ln(0.1079/0.0270)/\ln 2 = \ln(4.00)/\ln 2 = 2.00\).</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 3. Using the two finest values of Exercise 2 and \(p = 2\), what is the Richardson-extrapolated flow rate?</p>
+<details class="solution"><summary>Solution</summary><p>\(9.1991 + (9.1991 - 9.1721)/3 = 9.1991 + 0.0090 = 9.2081\).</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 4. What is the GCI of the finest grid in Exercise 2 with \(F_s = 1.25\)?</p>
+<details class="solution"><summary>Solution</summary><p>\(\varepsilon = 0.0270/9.1991 = 0.293\,\%\); \(\text{GCI} = 1.25 \times 0.293/3 = 0.122\,\%\).</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 5. What is the Reynolds number of air (\(\nu = 1.51 \times 10^{-5}\) m²/s) at 3 m/s in a duct with a 40 mm hydraulic diameter?</p>
+<details class="solution"><summary>Solution</summary><p>\(3 \times 0.040 / 1.51\times10^{-5} \approx 7{,}950\); the model's 7,956 uses \(\nu = 1.508\times10^{-5}\).</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 6. For that duct, the friction velocity is 0.194 m/s. How high must the first cell be for \(y^+ = 1\)?</p>
+<details class="solution"><summary>Solution</summary><p>\(y = \nu/u_\tau = 1.508\times10^{-5}/0.194 = 78\) µm.</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 7. With central differencing, at what cell Péclet number does the east-neighbour coefficient \(a_E = D - F/2\) become zero?</p>
+<details class="solution"><summary>Solution</summary><p>When \(F = 2D\), that is \(P = 2\). Above that, \(a_E\) is negative and the solution can oscillate.</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 8. A 3D mesh of 2 million cells is refined by halving every cell size. How many cells does the new mesh have?</p>
+<details class="solution"><summary>Solution</summary><p>\(2 \times 2^3 = 16\) million.</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 9. What is the centre speed of the channel flow (\(h = 5\) mm, \(G = 2\) Pa/m, \(\mu = 1.81\times10^{-5}\) Pa·s)?</p>
+<details class="solution"><summary>Solution</summary><p>\(G h^2/(2\mu) = 2 \times 25\times10^{-6}/(3.62\times10^{-5}) = 1.381\) m/s.</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 10. On 10 cells at Pe 5, the C harness gives mean errors of 0.0037 (central) and 0.0318 (upwind); on 40 cells, 0.0002 and 0.0096. What orders of accuracy do these suggest?</p>
+<details class="solution"><summary>Solution</summary><p>For a refinement ratio of 4, second order would reduce error 16 times and first order 4 times. Central falls about 18 times (second order, with rounding of the small value); upwind about 3.3 times (first order).</p></details></div>
+
+<div class="exercise"><p class="q">Exercise 11. Modify the C harness to report the observed order for each scheme between 10 and 40 cells.</p>
+<details class="solution"><summary>Solution</summary><p>Store the mean error for each scheme and Pe on both grids, then print \(\ln(e_{10}/e_{40})/\ln 4\). Use double precision for the errors to avoid round-off in the smallest values.</p></details></div>
+
+<h3>Trivia</h3>
+
+<div class="exercise"><p class="q">Trivia 1. Which ASME standard addresses verification and validation in CFD and heat transfer?</p>
+<details class="solution"><summary>Answer</summary><p>ASME V&amp;V 20-2009, reaffirmed in 2021 <sup class="cite">[<a href="#ref1">1</a>]</sup>.</p></details></div>
+
+<div class="exercise"><p class="q">Trivia 2. Who proposed the grid convergence index, and in which journal?</p>
+<details class="solution"><summary>Answer</summary><p>Patrick Roache, in the Journal of Fluids Engineering in 1994 <sup class="cite">[<a href="#ref7">7</a>]</sup>.</p></details></div>
+
+<div class="exercise"><p class="q">Trivia 3. Which two authors set out the k–ε model in a 1974 paper on the numerical computation of turbulent flows?</p>
+<details class="solution"><summary>Answer</summary><p>Launder and Spalding <sup class="cite">[<a href="#ref4">4</a>]</sup>.</p></details></div>
+
+<div class="exercise"><p class="q">Trivia 4. What solution method did Ghia, Ghia and Shin use for their 1982 cavity benchmark?</p>
+<details class="solution"><summary>Answer</summary><p>A multigrid method applied to the Navier–Stokes equations <sup class="cite">[<a href="#ref5">5</a>]</sup>.</p></details></div>
+
+<div class="exercise"><p class="q">Trivia 5. Which convection scheme uses the fifth power of \(1 - 0.1|P|\)?</p>
+<details class="solution"><summary>Answer</summary><p>Patankar's power-law scheme <sup class="cite">[<a href="#ref3">3</a>]</sup>.</p></details></div>
+
+<h2 id="14-references">14. References</h2>
+
+
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref1">American Society of Mechanical Engineers. ASME V&V 20-2009 (R2021). Standard for verification and validation in computational fluid dynamics and heat transfer. New York: ASME; 2009.</li>
+<li id="ref2">White FM. Fluid mechanics. 8th ed. New York: McGraw-Hill Education; 2016.</li>
+<li id="ref3">Patankar SV. Numerical heat transfer and fluid flow. Washington (DC): Hemisphere; 1980.</li>
+<li id="ref4">Launder BE, Spalding DB. The numerical computation of turbulent flows. Comput Methods Appl Mech Eng. 1974;3(2):269-89. doi:10.1016/0045-7825(74)90029-2</li>
+<li id="ref5">Ghia U, Ghia KN, Shin CT. High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. J Comput Phys. 1982;48(3):387-411. doi:10.1016/0021-9991(82)90058-4</li>
+<li id="ref6">Bergman TL, Lavine AS, Incropera FP, DeWitt DP. Fundamentals of heat and mass transfer. 8th ed. Hoboken (NJ): Wiley; 2017.</li>
+<li id="ref7">Roache PJ. Perspective: a method for uniform reporting of grid refinement studies. J Fluids Eng. 1994;116(3):405-13. doi:10.1115/1.2910291</li>
+<li id="ref8">International Electrotechnical Commission. IEC 60335-1:2020. Household and similar electrical appliances – Safety – Part 1: General requirements. Ed. 6.0. Geneva: IEC; 2020.</li>
+</ol>
+</main>
+<footer><div class="wrap">Home Appliance Engineering and Design series, article 79. Standards evolve: confirm the current edition and national deviations of any cited standard before using it for design or certification. Design figures in case studies are illustrative engineering estimates, not manufacturer data.
+<p>&copy; 2026 Nicholas Knapp. All rights reserved.</p></div></footer>
+<script>(function(){var b=document.getElementById('themebtn');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var cur=r.getAttribute('data-theme');var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark');try{localStorage.setItem('ae-theme',r.getAttribute('data-theme'))}catch(e){}});try{var t=localStorage.getItem('ae-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<script src="../../../dist/js/header.js"></script>
+</body>
+</html>

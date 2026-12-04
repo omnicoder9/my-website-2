@@ -9,6 +9,7 @@ const blogCategoryLabels = [
   "ASP.NET",
   "Android",
   "Angular",
+  "Appliance Design, Manufacturing and Optimization",
   "Appliances",
   "Applied Physics and Engineering Physics",
   "Architecture",
@@ -20,12 +21,16 @@ const blogCategoryLabels = [
   "Bash",
   "Biology",
   "Biophysics",
+  "Biotechnology",
   "Business",
   "C++",
   "Calculus",
   "Chemistry",
+  "Chess",
   "Classical Mechanics",
+  "Cleaning Appliances",
   "Cloud",
+  "Communication",
   "Compilers",
   "Computational Physics",
   "Computer Graphics",
@@ -37,6 +42,7 @@ const blogCategoryLabels = [
   "Control Engineering Domains",
   "Control Systems",
   "Control Theory",
+  "Cooking Appliances",
   "Corporate Finance",
   "Corporate Transactions",
   "Cosmology",
@@ -60,9 +66,11 @@ const blogCategoryLabels = [
   "Finance",
   "Financial Markets",
   "Fluid Mechanics",
+  "Food and Beverage Preparation Appliances",
   "Foundations",
   "Futurism",
   "Game Theory",
+  "Games",
   "GCP",
   "Generative AI",
   "General Relativity and Gravitation",
@@ -70,7 +78,9 @@ const blogCategoryLabels = [
   "Gin",
   "Git",
   "Go",
+  "GPU Programming",
   "Hardware",
+  "Heating, Venting and Air Conditioning",
   "High-Performance Computing",
   "HTML",
   "Human Biology",
@@ -83,6 +93,7 @@ const blogCategoryLabels = [
   "JavaScript",
   "Kinematics",
   "Kubernetes",
+  "Laundry Appliances",
   "Law",
   "Learning",
   "Linear Algebra",
@@ -100,11 +111,13 @@ const blogCategoryLabels = [
   "Optics and Photonics",
   "Particle Physics",
   "Pentesting",
+  "Personal Care Appliances",
   "Personal Finance",
   "Physical AI",
   "Physics",
   "Philosophy",
   "Plasma Physics",
+  "Poker",
   "Privacy",
   "PostgreSQL",
   "Portfolio Theory",
@@ -120,10 +133,12 @@ const blogCategoryLabels = [
   "Quantum Mechanics",
   "React",
   "Redis",
+  "Refrigeration and Food Preservation",
   "Robotics",
   "Security",
   "SDLC",
   "Side-Channel Attacks",
+  "Smart Appliances and Emerging Technologies",
   "Society & Civics",
   "Society & Technology",
   "Software Design & Architecture",
@@ -139,6 +154,7 @@ const blogCategoryLabels = [
   "Valuation",
   "Veganism",
   "Vue.js",
+  "Water and Plumbing Appliances",
   "Waves and Acoustics",
   "Web & UI",
   "Writing"
@@ -152,6 +168,21 @@ type BlogCategoryGroup = {
 };
 
 const blogCategoryGroups: readonly BlogCategoryGroup[] = [
+  {
+    parent: "Appliances",
+    children: [
+      "Refrigeration and Food Preservation",
+      "Laundry Appliances",
+      "Cooking Appliances",
+      "Food and Beverage Preparation Appliances",
+      "Cleaning Appliances",
+      "Smart Appliances and Emerging Technologies",
+      "Appliance Design, Manufacturing and Optimization",
+      "Personal Care Appliances",
+      "Water and Plumbing Appliances",
+      "Heating, Venting and Air Conditioning"
+    ]
+  },
   {
     parent: "Artificial Intelligence",
     children: ["AGI", "AI Agents", "AI Security", "AI Strategy", "Machine Learning", "Physical AI"]
@@ -195,6 +226,10 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
       "Financial Markets",
       "Corporate Transactions"
     ]
+  },
+  {
+    parent: "Games",
+    children: ["Poker", "Chess"]
   },
   {
     parent: "Go",
@@ -265,6 +300,7 @@ const BLOG_PAGE_SIZE = 24;
 const BLOG_DIRECTORY_HISTORY_STATE_KEY = "blogDirectory";
 const BLOG_SPECIFIC_CATEGORY_RANK = 10;
 const blogCategorySpecificityRanks: Partial<Record<BlogCategory, number>> = {
+  Appliances: 30,
   Biology: 30,
   "Earth Sciences": 20,
   "Mobile App Development": 20,
@@ -277,6 +313,7 @@ const blogCategorySpecificityRanks: Partial<Record<BlogCategory, number>> = {
   "Dev(Sec)Ops": 30,
   Ethics: 30,
   Finance: 30,
+  Games: 30,
   Learning: 30,
   "Machine Learning": 30,
   Math: 30,
@@ -301,6 +338,516 @@ type BlogDirectoryViewState = {
 };
 
 const blogPosts: BlogDirectoryPost[] = [
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/092-electrical-functional-safety.html",
+    publishedAt: "2026-12-04",
+    summary: "Examine how insulation, earthing, protective devices, and independent controls protect appliance users when an electrical component fails.",
+    title: "Electrical and Functional Safety"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/093-electromagnetic-compatibility.html",
+    publishedAt: "2026-12-04",
+    summary: "Trace electrical interference from its source to nearby circuits and compare the roles of filtering, grounding, shielding, and board layout.",
+    title: "Electromagnetic Compatibility"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/094-testing-certification.html",
+    publishedAt: "2026-12-04",
+    summary: "Follow an appliance through a test laboratory, from instrument calibration to the decision about whether a measurement meets a certification limit.",
+    title: "Appliance Testing and Certification"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/095-energy-efficiency.html",
+    publishedAt: "2026-12-04",
+    summary: "Calculate annual appliance energy use from time spent in each operating mode, then compare the savings available from motors, insulation, and standby controls.",
+    title: "Energy Efficiency Engineering"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/096-repairability-serviceability.html",
+    publishedAt: "2026-12-04",
+    summary: "Trace a repair through diagnosis, disassembly, and parts replacement to see how fasteners, spare parts, and service documentation affect repair time and cost.",
+    title: "Design for Repairability and Serviceability"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/097-sustainability-lifecycle.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare the environmental costs of manufacturing, operating, repairing, and recycling an appliance over its working life.",
+    title: "Sustainability and Lifecycle Engineering"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/102-advanced-motors-compressors.html",
+    publishedAt: "2026-12-04",
+    summary: "Study how motor controllers adjust torque and speed to match an appliance’s load, with variable-speed compressors as a worked example.",
+    title: "Advanced Motor and Compressor Technologies"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/103-advanced-refrigeration.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare conventional refrigeration with thermoelectric, absorption, magnetocaloric, and elastocaloric cooling in terms of efficiency and practical constraints.",
+    title: "Advanced Refrigeration Technologies"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/104-smart-grid-demand-response.html",
+    publishedAt: "2026-12-04",
+    summary: "Model how appliances shift electricity use in response to prices and grid requests, including the rebound when many devices restart together.",
+    title: "Smart Grid Integration and Demand Response"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/105-digital-twins-simulation.html",
+    publishedAt: "2026-12-04",
+    summary: "Calibrate a simulation against sensor data and see how a digital twin distinguishes a leaking refrigerator seal from a loss of cooling capacity.",
+    title: "Digital Twins and Appliance Simulation"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/106-design-optimization.html",
+    publishedAt: "2026-12-04",
+    summary: "Use experiments and surrogate models to compare appliance designs when cost, efficiency, and performance pull in different directions.",
+    title: "Advanced Appliance Design Optimization"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-programming-tools-and-development-environment.html",
+    publishedAt: "2026-12-04",
+    summary: "Follow the GPU development cycle from driver and toolchain setup through debugging, profiling, and checking a kernel’s results.",
+    title: "GPU Programming Tools and the Development Environment"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-programming-applications.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare workloads in simulation, graphics, signal processing, and other fields to see which calculations benefit from GPU acceleration.",
+    title: "Applications of GPU Programming"
+  },
+  {
+    path: "blog-articles/biotech/agricultural-biotechnology.html",
+    publishedAt: "2026-12-04",
+    summary: "Examine crop traits, pest resistance, biofertilizers, and precision agriculture alongside the stewardship decisions farmers face in the field.",
+    title: "Agricultural Biotechnology: Crops, Livestock and the Managed Field"
+  },
+  {
+    path: "blog-articles/biotech/industrial-biotechnology.html",
+    publishedAt: "2026-12-04",
+    summary: "Follow fermentation and biocatalysis from feedstock to product, and examine how yield and waste affect the manufacture of fuels, chemicals, and materials.",
+    title: "Industrial Biotechnology: Biological Processes for Manufacturing"
+  },
+  {
+    path: "blog-articles/biotech/environmental-biotechnology.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare how biological systems treat wastewater, break down pollutants, monitor contamination, and support restoration.",
+    title: "Environmental Biotechnology: Biological Tools for Protecting and Restoring the Environment"
+  },
+  {
+    path: "blog-articles/biotech/marine-biotechnology.html",
+    publishedAt: "2026-12-04",
+    summary: "Explore how marine microbes and algae contribute to medicines, aquaculture, enzymes, and pollution cleanup.",
+    title: "Marine Biotechnology: Tools, Products and Practice from the Ocean"
+  },
+  {
+    path: "blog-articles/communication/interpersonal-communication.html",
+    publishedAt: "2026-12-04",
+    summary: "Explore active listening, empathy, negotiation, and conflict resolution through the research on how people build and repair trust.",
+    title: "Interpersonal Communication"
+  },
+  {
+    path: "blog-articles/communication/group-communication.html",
+    publishedAt: "2026-12-04",
+    summary: "See how teams share knowledge, reach decisions, handle conflict, and run meetings that leave room for dissent.",
+    title: "Group Communication"
+  },
+  {
+    path: "blog-articles/communication/public-communication.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare techniques for speeches, debates, advocacy, and crisis communication, with examples of how audience and purpose shape a public message.",
+    title: "Public Communication"
+  },
+  {
+    path: "blog-articles/games/chess/chess-variants.html",
+    publishedAt: "2026-12-04",
+    summary: "Compare Chess960, drop chess, and other variants with historical and regional forms of chess by examining how changes to the rules alter play.",
+    title: "Chess Variants"
+  },
+  {
+    path: "blog-articles/games/chess/computational-chess-and-ai.html",
+    publishedAt: "2026-12-04",
+    summary: "Follow a chess engine from board representation and move generation through search and evaluation to neural networks and self-play.",
+    title: "Computational Chess and Artificial Intelligence"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/078-computer-aided-design.html",
+    publishedAt: "2026-12-03",
+    summary: "See how sketches, constraints, and assembly tolerances determine whether a part that fits in a CAD model will fit on the factory floor.",
+    title: "Computer-Aided Design for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/087-electronics-manufacturing.html",
+    publishedAt: "2026-12-03",
+    summary: "Follow an appliance control board from solder paste and component placement through inspection, and see how manufacturers test boards and wiring harnesses.",
+    title: "Electronics Manufacturing for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/088-assembly-lines.html",
+    publishedAt: "2026-12-03",
+    summary: "Use cycle times, buffers, and end-of-line tests to understand where an appliance assembly line loses throughput and how it catches faults.",
+    title: "Appliance Assembly Lines"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/090-reliability-engineering.html",
+    publishedAt: "2026-12-03",
+    summary: "Use failure distributions and accelerated life tests to estimate appliance service life and judge how much confidence to place in a reliability claim.",
+    title: "Appliance Reliability Engineering"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/091-failure-analysis.html",
+    publishedAt: "2026-12-03",
+    summary: "Follow a fault from its symptoms to its root cause using returned parts, fault trees, and diagnostic evidence.",
+    title: "Failure Analysis and Diagnostics"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/098-iot-architecture.html",
+    publishedAt: "2026-12-03",
+    summary: "Follow a connected appliance from setup on a home network to local and cloud control, including what happens when the connection drops.",
+    title: "Internet of Things Architecture"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/099-cybersecurity.html",
+    publishedAt: "2026-12-03",
+    summary: "Examine how device identity, secure boot, signed updates, and recovery protect a connected appliance throughout its service life.",
+    title: "Smart Appliance Cybersecurity"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/100-ai-in-appliances.html",
+    publishedAt: "2026-12-03",
+    summary: "See how appliances combine sensor readings to recognize loads, adjust cycles, and detect faults within the limits of an embedded controller.",
+    title: "Artificial Intelligence in Appliances"
+  },
+  {
+    path: "blog-articles/appliances/smart_appliances_emerging_tech/101-battery-powered-appliances.html",
+    publishedAt: "2026-12-03",
+    summary: "Relate battery capacity and peak current to a cordless appliance’s runtime, then examine how charging, heat, and ageing affect the pack.",
+    title: "Battery-Powered Appliance Engineering"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-programming-for-ai-and-ml.html",
+    publishedAt: "2026-12-03",
+    summary: "Follow matrix multiplication, attention, and backpropagation onto GPU hardware, then examine the tradeoffs of mixed precision and kernel fusion.",
+    title: "GPU Programming for Artificial Intelligence and Machine Learning"
+  },
+  {
+    path: "blog-articles/biotech/molecular_cellular_biotech/genetic-engineering-techniques.html",
+    publishedAt: "2026-12-03",
+    summary: "Compare the changes that recombinant DNA, gene regulation, and different forms of genome editing make possible in research, agriculture, and medicine.",
+    title: "Genetic Engineering Techniques: From Recombinant DNA to Prime Editing"
+  },
+  {
+    path: "blog-articles/biotech/molecular_cellular_biotech/protein-engineering.html",
+    publishedAt: "2026-12-03",
+    summary: "See how protein folding and structure influence the tradeoffs among activity, stability, and production in enzymes and antibodies.",
+    title: "Protein Engineering: Designing, Evolving and Producing Proteins"
+  },
+  {
+    path: "blog-articles/biotech/molecular_cellular_biotech/cell-engineering.html",
+    publishedAt: "2026-12-03",
+    summary: "Compare the roles of cell lines, stem cells, and organoids in research and therapy, including how researchers assess their identity and function.",
+    title: "Cell Engineering: Building, Reprogramming and Assembling Living Cells"
+  },
+  {
+    path: "blog-articles/biotech/medical-biotechnology.html",
+    publishedAt: "2026-12-03",
+    summary: "Explore how antibodies, vaccines, cell therapies, and molecular diagnostics move from biological research into clinical use.",
+    title: "Medical Biotechnology: Engineering Biology into Medicine"
+  },
+  {
+    path: "blog-articles/communication/intercultural-international-communication.html",
+    publishedAt: "2026-12-03",
+    summary: "Examine how context, translation, and cultural expectations shape messages in international business, diplomacy, and media.",
+    title: "Intercultural and International Communication"
+  },
+  {
+    path: "blog-articles/communication/verbal-communication.html",
+    publishedAt: "2026-12-03",
+    summary: "Explore how words acquire meaning through grammar and context, and how speakers use them in conversation, storytelling, and argument.",
+    title: "Verbal Communication"
+  },
+  {
+    path: "blog-articles/communication/nonverbal-communication.html",
+    publishedAt: "2026-12-03",
+    summary: "Examine what research says about gestures, facial expressions, tone of voice, and personal space, including the limits of reading body language.",
+    title: "Nonverbal Communication"
+  },
+  {
+    path: "blog-articles/games/chess/chess-competition.html",
+    publishedAt: "2026-12-03",
+    summary: "Learn how tournament pairings, time controls, tie-breaks, ratings, and titles work, and how arbiters apply the rules during play.",
+    title: "Chess Competition"
+  },
+  {
+    path: "blog-articles/games/chess/chess-composition.html",
+    publishedAt: "2026-12-03",
+    summary: "Solve composed problems, endgame studies, and proof games to see how a single extra move can change whether a solution works.",
+    title: "Chess Composition"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/084-sheet-metal-manufacturing.html",
+    publishedAt: "2026-12-02",
+    summary: "Follow sheet metal through punching, bending, and deep drawing to see how material choice and springback affect appliance cabinets and drums.",
+    title: "Sheet Metal Manufacturing for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/085-polymer-manufacturing.html",
+    publishedAt: "2026-12-02",
+    summary: "See how mould design, cooling time, and material shrinkage affect the fit, finish, and production cost of plastic appliance parts.",
+    title: "Polymer Manufacturing for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/086-surface-engineering.html",
+    publishedAt: "2026-12-02",
+    summary: "Compare the coatings and surface treatments that protect appliance parts from corrosion, wear, heat, and repeated cleaning.",
+    title: "Surface Engineering for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/089-value-engineering.html",
+    publishedAt: "2026-12-02",
+    summary: "Compare tooling, tolerances, and make-or-buy decisions against the functions customers need and the number of appliances a factory expects to sell.",
+    title: "Value Engineering and Cost Optimization"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/multi-gpu-and-distributed-gpu-computing.html",
+    publishedAt: "2026-12-02",
+    summary: "Compare ways to split work across devices and estimate when transfers and collective communication outweigh the benefit of another GPU.",
+    title: "Multi-GPU and Distributed GPU Computing"
+  },
+  {
+    path: "blog-articles/biotech/foundations-of-biotechnology.html",
+    publishedAt: "2026-12-02",
+    summary: "Connect the biology of cells and proteins with the chemistry and engineering behind biotechnology, using worked examples and a guide to the field’s resources.",
+    title: "Foundations of Biotechnology"
+  },
+  {
+    path: "blog-articles/biotech/molecular_cellular_biotech/molecular-biology-techniques.html",
+    publishedAt: "2026-12-02",
+    summary: "Explore what sequencing reads, PCR measurements, and protein bands reveal about a biological sample, and how to interpret their limits.",
+    title: "Molecular Biology Techniques: A Practical and Quantitative Guide"
+  },
+  {
+    path: "blog-articles/communication/foundations-of-communication.html",
+    publishedAt: "2026-12-02",
+    summary: "Compare models of communication and use the ideas of channel, noise, feedback, and context to explain how a message travels and how people interpret it.",
+    title: "Foundations of Communication"
+  },
+  {
+    path: "blog-articles/communication/communication-ethics-law-governance.html",
+    publishedAt: "2026-12-02",
+    summary: "Explore how free expression, privacy, copyright, accessibility, and moderation shape the decisions of speakers, publishers, and platforms.",
+    title: "Communication Ethics, Law, and Governance"
+  },
+  {
+    path: "blog-articles/communication/communication-security-privacy-trust.html",
+    publishedAt: "2026-12-02",
+    summary: "Examine what encryption, signatures, and secure messaging protect, what metadata still reveals, and how recipients assess the authenticity of a message.",
+    title: "Communication Security, Privacy, and Trust"
+  },
+  {
+    path: "blog-articles/games/poker/hand-reading-and-range-analysis.html",
+    publishedAt: "2026-12-02",
+    summary: "Use combinations, bet sizes, and Bayesian updating to narrow an opponent's possible hands as a Hold'em board develops.",
+    title: "Hand Reading and Range Analysis"
+  },
+  {
+    path: "blog-articles/games/chess/chess-psychology-and-decision-making.html",
+    publishedAt: "2026-12-02",
+    summary: "Study how attention, time pressure, risk, and emotional reactions influence the decisions players make at the board.",
+    title: "Chess Psychology and Decision-Making"
+  },
+  {
+    path: "blog-articles/games/chess/chess-training-and-improvement.html",
+    publishedAt: "2026-12-02",
+    summary: "Use tactical puzzles, spaced repetition, and analysis of your own games to build a training routine and measure progress.",
+    title: "Chess Training and Improvement"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/081-thermal-management.html",
+    publishedAt: "2026-12-01",
+    summary: "Trace heat from a component to the surrounding air to see how insulation, heat sinks, interfaces, and fans affect operating temperature.",
+    title: "Thermal Management in Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/082-seals-gaskets-and-waterproofing.html",
+    publishedAt: "2026-12-01",
+    summary: "Compare door gaskets, O-rings, and rotating seals, and see how tolerances, wear, and material choice can turn a small gap into a leak.",
+    title: "Seals, Gaskets and Waterproofing"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/083-design-for-manufacturing-and-assembly.html",
+    publishedAt: "2026-12-01",
+    summary: "Compare fastening methods, part counts, and assembly sequences to see when a simpler appliance design justifies more expensive tooling.",
+    title: "Design for Manufacturing and Assembly"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/graphics-and-shader-programming.html",
+    publishedAt: "2026-12-01",
+    summary: "Trace a triangle through the rendering pipeline and compare how shader languages express the work that turns geometry into pixels.",
+    title: "Graphics and Shader Programming"
+  },
+  {
+    path: "blog-articles/games/poker/preflop-strategy.html",
+    publishedAt: "2026-12-01",
+    summary: "Use starting-hand charts to compare opening, calling, and reraising ranges by seat, stack depth, and the number of players in a no-limit Hold'em hand.",
+    title: "Preflop Strategy in No-Limit Hold'em"
+  },
+  {
+    path: "blog-articles/games/chess/schools-of-chess-thought.html",
+    publishedAt: "2026-12-01",
+    summary: "Trace how Romantic, classical, hypermodern, and Soviet players approached the same strategic questions and how engines changed the debate.",
+    title: "Schools of Chess Thought"
+  },
+  {
+    path: "blog-articles/games/chess/historical-players-and-contributions.html",
+    publishedAt: "2026-12-01",
+    summary: "Study sixteen players from Paul Morphy to Magnus Carlsen through their signature ideas, annotated games, and exercises taken from their own positions.",
+    title: "Historical Players and Their Contributions"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/077-appliance-systems-engineering.html",
+    publishedAt: "2026-11-30",
+    summary: "Follow a kettle design from user needs through subsystem requirements, then see what the controller’s tests prove and which requirement they miss.",
+    title: "Appliance Systems Engineering"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/079-computational-fluid-dynamics.html",
+    publishedAt: "2026-11-30",
+    summary: "Use airflow and heat-transfer simulations to study appliance cooling, and check how the mesh and model assumptions affect the result.",
+    title: "Computational Fluid Dynamics for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/appliance_design_manufacturing_optimization/080-finite-element-analysis.html",
+    publishedAt: "2026-11-30",
+    summary: "Estimate how an appliance frame bends, vibrates, and accumulates fatigue, with examples of how to check a finite element model against physical measurements.",
+    title: "Finite Element Analysis for Appliances"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-apis-libraries-and-frameworks.html",
+    publishedAt: "2026-11-30",
+    summary: "Compare runtimes, numerical libraries, and high-level frameworks across GPU platforms, including the cost of moving data between them.",
+    title: "GPU Programming APIs, Libraries and Frameworks"
+  },
+  {
+    path: "blog-articles/games/poker/poker-game-theory.html",
+    publishedAt: "2026-11-30",
+    summary: "Use worked poker hands to connect Nash equilibrium, bluffing frequencies, and balanced ranges to bets against opponents with predictable habits.",
+    title: "Game Theory and Poker"
+  },
+  {
+    path: "blog-articles/games/chess/endgame-theory.html",
+    publishedAt: "2026-11-30",
+    summary: "Practise elementary mates and pawn, rook, and minor-piece endings with positions checked against endgame tablebases.",
+    title: "Endgame Theory"
+  },
+  {
+    path: "blog-articles/games/chess/calculation-and-visualization.html",
+    publishedAt: "2026-11-30",
+    summary: "Learn to visualize the board several moves ahead, select candidate moves, and narrow a tree of variations using forcing replies.",
+    title: "Calculation and Visualization"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-execution-performance-optimization.html",
+    publishedAt: "2026-11-29",
+    summary: "Use profiler measurements to distinguish memory bottlenecks from compute limits and check whether a kernel optimization actually helps.",
+    title: "GPU Execution and Performance Optimization"
+  },
+  {
+    path: "blog-articles/games/poker/mathematics-of-poker.html",
+    publishedAt: "2026-11-29",
+    summary: "Count hand combinations, convert outs to probabilities, and use pot odds and expected value to decide whether a call is worthwhile.",
+    title: "The Mathematics of Poker"
+  },
+  {
+    path: "blog-articles/games/chess/opening-theory.html",
+    publishedAt: "2026-11-29",
+    summary: "Explore more than seventy chess openings and variations, with model games that show how a move order can change the position or transpose into another opening.",
+    title: "Opening Theory"
+  },
+  {
+    path: "blog-articles/games/chess/middlegame-theory.html",
+    publishedAt: "2026-11-29",
+    summary: "Work through positions from real games to weigh imbalances, choose between attack and defence, and build a middlegame plan.",
+    title: "Middlegame Theory"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-memory-management.html",
+    publishedAt: "2026-11-28",
+    summary: "Trace data through registers, shared memory, caches, and device memory to see why two kernels doing the same arithmetic can run at different speeds.",
+    title: "GPU Memory Management"
+  },
+  {
+    path: "blog-articles/games/poker/texas-holdem.html",
+    publishedAt: "2026-11-28",
+    summary: "Follow a hand of Texas Hold'em from the blinds to the river and see how position and starting cards shape each betting decision.",
+    title: "Texas Hold'em"
+  },
+  {
+    path: "blog-articles/games/chess/chess-strategy-and-positional-play.html",
+    publishedAt: "2026-11-28",
+    summary: "Evaluate a position, coordinate the pieces, and choose a plan that turns a lasting advantage into progress on the board.",
+    title: "Chess Strategy and Positional Play"
+  },
+  {
+    path: "blog-articles/games/chess/pawn-structures.html",
+    publishedAt: "2026-11-28",
+    summary: "Study fifteen pawn structures and the pawn breaks, piece placements, and endgame plans that follow from them.",
+    title: "Pawn Structures"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-parallel-programming-concepts.html",
+    publishedAt: "2026-11-27",
+    summary: "Work through reductions, scans, and other parallel algorithms to see how GPU threads divide work and synchronize.",
+    title: "Parallel Programming Concepts for GPUs"
+  },
+  {
+    path: "blog-articles/games/poker/poker-variants.html",
+    publishedAt: "2026-11-27",
+    summary: "Compare community-card, stud, draw, and mixed games by following how each is dealt, how betting works, and which hand wins at showdown.",
+    title: "Poker Variants"
+  },
+  {
+    path: "blog-articles/games/chess/chess-tactics.html",
+    publishedAt: "2026-11-27",
+    summary: "Work through forks, pins, skewers, and discovered attacks, then see how players combine these patterns to win material or force mate.",
+    title: "Chess Tactics"
+  },
+  {
+    path: "blog-articles/games/chess/checkmate-patterns.html",
+    publishedAt: "2026-11-27",
+    summary: "Learn to recognize mating patterns in real games by tracing escape squares, blocking pieces, and the defenders around the king.",
+    title: "Checkmate Patterns"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/gpu-programming-languages-and-models.html",
+    publishedAt: "2026-11-26",
+    summary: "Compare CUDA, HIP, OpenCL, SYCL, and shader languages by tracing the same vector operation across programming models.",
+    title: "GPU Programming Languages and Models"
+  },
+  {
+    path: "blog-articles/games/poker/poker-fundamentals.html",
+    publishedAt: "2026-11-26",
+    summary: "Learn how a poker hand runs from the deal to the showdown, how hands rank, and how betting changes between limit and no-limit games.",
+    title: "The Fundamentals of Poker"
+  },
+  {
+    path: "blog-articles/games/chess/foundations-of-chess.html",
+    publishedAt: "2026-11-26",
+    summary: "An introduction to the chessboard, the pieces, and legal moves, with diagrams and exercises for reading and recording a game.",
+    title: "Foundations of Chess"
+  },
+  {
+    path: "blog-articles/games/chess/fundamental-principles-of-chess.html",
+    publishedAt: "2026-11-26",
+    summary: "Use positions from real games to study development, control of the centre, king safety, and when a concrete variation justifies breaking a principle.",
+    title: "Fundamental Principles of Chess"
+  },
+  {
+    path: "blog-articles/hardware/gpu_programming/fundamentals-of-gpu-computing.html",
+    publishedAt: "2026-11-25",
+    summary: "Follow a kernel from the CPU onto the GPU and see how threads, memory, and the execution model shape a parallel reduction.",
+    title: "Fundamentals of GPU Computing"
+  },
   {
     path: "blog-articles/ai/genai/ai-agents/nondeterministic-inductive-model.html",
     publishedAt: "2026-11-23",
@@ -4930,6 +5477,91 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/077-appliance-systems-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/078-computer-aided-design.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/079-computational-fluid-dynamics.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/080-finite-element-analysis.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/081-thermal-management.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/082-seals-gaskets-and-waterproofing.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/083-design-for-manufacturing-and-assembly.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/084-sheet-metal-manufacturing.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/085-polymer-manufacturing.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/086-surface-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/087-electronics-manufacturing.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/088-assembly-lines.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/089-value-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/090-reliability-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/091-failure-analysis.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/092-electrical-functional-safety.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/093-electromagnetic-compatibility.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/094-testing-certification.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/095-energy-efficiency.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/096-repairability-serviceability.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/appliance_design_manufacturing_optimization/097-sustainability-lifecycle.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/098-iot-architecture.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/099-cybersecurity.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/100-ai-in-appliances.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/101-battery-powered-appliances.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/102-advanced-motors-compressors.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/103-advanced-refrigeration.html": ["Smart Appliances and Emerging Technologies", "Refrigeration and Food Preservation", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/104-smart-grid-demand-response.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/105-digital-twins-simulation.html": ["Smart Appliances and Emerging Technologies", "Appliances", "Engineering"],
+  "blog-articles/appliances/smart_appliances_emerging_tech/106-design-optimization.html": ["Smart Appliances and Emerging Technologies", "Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
+  "blog-articles/hardware/gpu_programming/fundamentals-of-gpu-computing.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-programming-languages-and-models.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-parallel-programming-concepts.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-memory-management.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-execution-performance-optimization.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-apis-libraries-and-frameworks.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/graphics-and-shader-programming.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/multi-gpu-and-distributed-gpu-computing.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-programming-for-ai-and-ml.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-programming-tools-and-development-environment.html": ["GPU Programming"],
+  "blog-articles/hardware/gpu_programming/gpu-programming-applications.html": ["GPU Programming"],
+  "blog-articles/biotech/foundations-of-biotechnology.html": ["Biotechnology"],
+  "blog-articles/biotech/molecular_cellular_biotech/molecular-biology-techniques.html": ["Biotechnology"],
+  "blog-articles/biotech/molecular_cellular_biotech/genetic-engineering-techniques.html": ["Biotechnology"],
+  "blog-articles/biotech/molecular_cellular_biotech/protein-engineering.html": ["Biotechnology"],
+  "blog-articles/biotech/molecular_cellular_biotech/cell-engineering.html": ["Biotechnology"],
+  "blog-articles/biotech/medical-biotechnology.html": ["Biotechnology"],
+  "blog-articles/biotech/agricultural-biotechnology.html": ["Biotechnology"],
+  "blog-articles/biotech/industrial-biotechnology.html": ["Biotechnology"],
+  "blog-articles/biotech/environmental-biotechnology.html": ["Biotechnology"],
+  "blog-articles/biotech/marine-biotechnology.html": ["Biotechnology"],
+  "blog-articles/communication/interpersonal-communication.html": ["Communication"],
+  "blog-articles/communication/group-communication.html": ["Communication"],
+  "blog-articles/communication/public-communication.html": ["Communication"],
+  "blog-articles/games/chess/chess-variants.html": ["Chess", "Games"],
+  "blog-articles/games/chess/computational-chess-and-ai.html": ["Chess", "Games"],
+  "blog-articles/communication/intercultural-international-communication.html": ["Communication"],
+  "blog-articles/communication/verbal-communication.html": ["Communication"],
+  "blog-articles/communication/nonverbal-communication.html": ["Communication"],
+  "blog-articles/games/chess/chess-competition.html": ["Chess", "Games"],
+  "blog-articles/games/chess/chess-composition.html": ["Chess", "Games"],
+  "blog-articles/communication/foundations-of-communication.html": ["Communication"],
+  "blog-articles/communication/communication-ethics-law-governance.html": ["Communication"],
+  "blog-articles/communication/communication-security-privacy-trust.html": ["Communication"],
+  "blog-articles/games/poker/hand-reading-and-range-analysis.html": ["Poker", "Games"],
+  "blog-articles/games/chess/chess-psychology-and-decision-making.html": ["Chess", "Games"],
+  "blog-articles/games/chess/chess-training-and-improvement.html": ["Chess", "Games"],
+  "blog-articles/games/poker/preflop-strategy.html": ["Poker", "Games"],
+  "blog-articles/games/chess/schools-of-chess-thought.html": ["Chess", "Games"],
+  "blog-articles/games/chess/historical-players-and-contributions.html": ["Chess", "Games"],
+  "blog-articles/games/poker/poker-game-theory.html": ["Poker", "Games"],
+  "blog-articles/games/chess/endgame-theory.html": ["Chess", "Games"],
+  "blog-articles/games/chess/calculation-and-visualization.html": ["Chess", "Games"],
+  "blog-articles/games/poker/mathematics-of-poker.html": ["Poker", "Games"],
+  "blog-articles/games/chess/opening-theory.html": ["Chess", "Games"],
+  "blog-articles/games/chess/middlegame-theory.html": ["Chess", "Games"],
+  "blog-articles/games/poker/texas-holdem.html": ["Poker", "Games"],
+  "blog-articles/games/chess/chess-strategy-and-positional-play.html": ["Chess", "Games"],
+  "blog-articles/games/chess/pawn-structures.html": ["Chess", "Games"],
+  "blog-articles/games/poker/poker-variants.html": ["Poker", "Games"],
+  "blog-articles/games/chess/chess-tactics.html": ["Chess", "Games"],
+  "blog-articles/games/chess/checkmate-patterns.html": ["Chess", "Games"],
+  "blog-articles/games/poker/poker-fundamentals.html": ["Poker", "Games"],
+  "blog-articles/games/chess/foundations-of-chess.html": ["Chess", "Games"],
+  "blog-articles/games/chess/fundamental-principles-of-chess.html": ["Chess", "Games"],
   "blog-articles/ai/genai/ai-agents/nondeterministic-inductive-model.html": ["AI Agents", "Machine Learning", "AI Security", "Statistics", "Philosophy", "Quantitative Finance", "Finance"],
   "blog-articles/ai/who-is-ai.html": ["Artificial Intelligence","AI Strategy","Machine Learning"],
   "blog-articles/bash/bash-cybersecurity-applications.html": ["Bash","Programming Languages","Programming & Software","Security","Software Security","Dev(Sec)Ops"],
@@ -5198,8 +5830,8 @@ const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
   "blog-articles/industries/fintech/fintech-architecture.html": ["FinTech", "Finance", "Software Design & Architecture", "Data Engineering"],
   "blog-articles/industries/fintech/fintech-regulation.html": ["FinTech", "Finance", "Law", "Society & Civics"],
   "blog-articles/industries/fintech/fintech-stack-ledger.html": ["FinTech", "Finance", "Software Design & Architecture", "Data Engineering"],
-  "blog-articles/appliances/refrigerator-freezer-engineering.html": ["Appliances", "Engineering"],
-  "blog-articles/appliances/dishwasher-engineering.html": ["Appliances", "Engineering"],
+  "blog-articles/appliances/refrigerator-freezer-engineering.html": ["Refrigeration and Food Preservation", "Appliances", "Engineering"],
+  "blog-articles/appliances/dishwasher-engineering.html": ["Cleaning Appliances", "Appliances", "Engineering"],
   "blog-articles/kubernetes/kubernetes-architecture.html": ["Kubernetes", "Cloud", "Dev(Sec)Ops", "Programming & Software", "Software Design & Architecture"],
   "blog-articles/kubernetes/kubernetes-objects-and-manifests.html": ["Kubernetes", "Cloud", "Dev(Sec)Ops", "Programming & Software"],
   "blog-articles/kubernetes/kubernetes-scheduling.html": ["Kubernetes", "Cloud", "Dev(Sec)Ops", "Programming & Software"],
@@ -5916,18 +6548,19 @@ function renderBlogCategoryBranch(
 
   const nextAncestorCategories = new Set(ancestorCategories);
   nextAncestorCategories.add(category);
-  const nestedOptions = [
-    renderBlogCategoryCheckbox(group.parent, inputPrefix),
-    ...group.children.map((childCategory) =>
-      renderBlogCategoryBranch(childCategory, inputPrefix, nextAncestorCategories)
-    )
-  ].join("");
+  const nestedOptions = group.children
+    .map((childCategory) => renderBlogCategoryBranch(childCategory, inputPrefix, nextAncestorCategories))
+    .join("");
+  const groupLabel = escapeHtml(category);
 
   return `
-    <fieldset class="blog-category-option-group">
-      <legend>${escapeHtml(group.parent)} categories</legend>
-      ${nestedOptions}
-    </fieldset>
+    <div class="blog-category-option-group" role="group" aria-label="${groupLabel}">
+      ${renderBlogCategoryCheckbox(category, inputPrefix)}
+      <details class="blog-category-subtopics">
+        <summary aria-label="${groupLabel} subtopics" title="${groupLabel} subtopics"></summary>
+        <div class="blog-category-subtopics__options">${nestedOptions}</div>
+      </details>
+    </div>
   `;
 }
 

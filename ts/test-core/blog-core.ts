@@ -16,6 +16,7 @@ export type BlogDirectoryViewState = {
 const BLOG_PAGE_SIZE = 24;
 const BLOG_SPECIFIC_CATEGORY_RANK = 10;
 const BLOG_CATEGORY_SPECIFICITY_RANKS: Record<string, number> = {
+  Appliances: 30,
   Biology: 30,
   "Earth Sciences": 20,
   "Mobile App Development": 20,
@@ -28,6 +29,7 @@ const BLOG_CATEGORY_SPECIFICITY_RANKS: Record<string, number> = {
   "Dev(Sec)Ops": 30,
   Ethics: 30,
   Finance: 30,
+  Games: 30,
   Learning: 30,
   "Machine Learning": 30,
   Math: 30,

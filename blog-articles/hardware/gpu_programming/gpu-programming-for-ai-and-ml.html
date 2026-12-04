@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Programming for AI and ML</title>
+<meta name="description" content="Part 9 of the GPU Programming Series: how GPUs run machine learning (tensor operations, GEMM, convolution, attention, backpropagation and automatic differentiation), AI-specific optimizations (tensor cores, mixed precision, number formats, FP8, quantization, FlashAttention, checkpointing, fusion, sparsity, memory) and the main frameworks, with worked examples, code, exercises, trivia and Vancouver-style references.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1d232b; --muted: #5a6470; --line: #e3e0d8;
+  --accent: #0f6e5a; --accent-soft: #e4f2ee; --link: #0d5fa8;
+  --code-bg: #f3f2ee; --code-ink: #1d232b; --kw: #7a3eb1; --cm: #6b7a6b; --pp: #a1521a; --str: #0f6e5a;
+  --key-bg: #eef5fb; --key-line: #8db7dc; --warn-bg: #fdf4e6; --warn-line: #e0a85a;
+  --hip-bg: #f6eef6; --hip-line: #b98ab9; --ex-bg: #f7f7f2; --ex-line: #c9c6b8;
+  --roof1: #0d5fa8; --roof2: #b5482b; --pt1: #b5482b; --pt2: #c98a12; --pt3: #0f6e5a;
+  --b1: #dcefe9; --b2: #e3edf7; --b3: #efe8f6; --b4: #f8ecdf; --b5: #f3e3e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b; --surface: #1b1f24; --ink: #e6e8eb; --muted: #a2abb5; --line: #2e343b;
+    --accent: #5cc6ab; --accent-soft: #1d2f2b; --link: #7cb8f0;
+    --code-bg: #1f242a; --code-ink: #e6e8eb; --kw: #c79bf2; --cm: #8fa08f; --pp: #e3a06c; --str: #6fd3b8;
+    --key-bg: #17242f; --key-line: #3f6f99; --warn-bg: #2b2418; --warn-line: #a7793a;
+    --hip-bg: #291f29; --hip-line: #8a5f8a; --ex-bg: #1e2125; --ex-line: #3b4048;
+    --roof1: #7cb8f0; --roof2: #f08a6c; --pt1: #f08a6c; --pt2: #f0c060; --pt3: #5cc6ab;
+    --b1: #1d302b; --b2: #1e2a37; --b3: #2a2236; --b4: #33291d; --b5: #332222;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171b; --surface: #1b1f24; --ink: #e6e8eb; --muted: #a2abb5; --line: #2e343b;
+  --accent: #5cc6ab; --accent-soft: #1d2f2b; --link: #7cb8f0;
+  --code-bg: #1f242a; --code-ink: #e6e8eb; --kw: #c79bf2; --cm: #8fa08f; --pp: #e3a06c; --str: #6fd3b8;
+  --key-bg: #17242f; --key-line: #3f6f99; --warn-bg: #2b2418; --warn-line: #a7793a;
+  --hip-bg: #291f29; --hip-line: #8a5f8a; --ex-bg: #1e2125; --ex-line: #3b4048;
+  --roof1: #7cb8f0; --roof2: #f08a6c; --pt1: #f08a6c; --pt2: #f0c060; --pt3: #5cc6ab;
+  --b1: #1d302b; --b2: #1e2a37; --b3: #2a2236; --b4: #33291d; --b5: #332222;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.65 "Charter", "Iowan Old Style", "Source Serif Pro", Georgia, serif; }
+.page { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+h1, h2, h3, .series, .callout-title, .example-title, .ex-title, nav, th, figcaption, summary, .meta, .foot, .refnote {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: .2em 0 .4em; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; margin: 2.4em 0 .6em; padding-top: .6em; border-top: 2px solid var(--line); }
+h3 { font-size: 1.2rem; margin: 2em 0 .5em; color: var(--accent); }
+p, li { overflow-wrap: anywhere; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.series { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--accent); font-weight: 600; margin: 0; }
+.lede { font-size: 1.15rem; color: var(--ink); }
+.meta { font-size: .9rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; }
+.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 20px 12px; margin: 28px 0; font-size: .93rem; }
+.toc h2 { border: 0; margin: .6em 0 .3em; padding: 0; font-size: 1.05rem; }
+.toc ol { margin: 0; padding-left: 1.3em; } .toc ol ol { columns: 2; column-gap: 24px; font-size: .9em; margin: 2px 0 6px; }
+.toc a { text-decoration: none; }
+code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: .08em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; font-size: 14px; }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; white-space: pre; }
+.kw { color: var(--kw); } .cm { color: var(--cm); font-style: italic; } .pp { color: var(--pp); } .str { color: var(--str); }
+table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: .92rem; display: block; overflow-x: auto; }
+th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.callout, .example, .exercise { border-radius: 10px; padding: 4px 18px; margin: 1.4em 0; }
+.callout { border-left: 4px solid; }
+.callout.key { background: var(--key-bg); border-color: var(--key-line); }
+.callout.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+.callout.hip { background: var(--hip-bg); border-color: var(--hip-line); font-size: .95rem; }
+.callout-title, .example-title, .ex-title { font-weight: 700; font-size: .9rem; margin: .9em 0 .2em; }
+.example { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); }
+.example-title { color: var(--accent); }
+.exercise { background: var(--ex-bg); border: 1px solid var(--ex-line); }
+details summary { cursor: pointer; font-weight: 600; color: var(--accent); margin: .4em 0 .6em; }
+details[open] summary { margin-bottom: .3em; }
+.formula { font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .95rem; background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; text-align: center; overflow-x: auto; }
+.formula-inline { font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .92em; }
+.cite { font-size: .8em; white-space: nowrap; } .cite a { text-decoration: none; }
+figure.diagram { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+figure.diagram svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+svg .box { stroke: var(--line); } svg .b1 { fill: var(--b1); } svg .b2 { fill: var(--b2); } svg .b3 { fill: var(--b3); } svg .b4 { fill: var(--b4); } svg .b5 { fill: var(--b5); }
+svg .t { fill: var(--ink); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; }
+svg .s { fill: var(--muted); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .arrowline line { stroke: var(--muted); stroke-width: 2; } svg .arrowline polygon { fill: var(--muted); }
+svg .grid line { stroke: var(--line); stroke-width: 1; } svg .frame { fill: none; stroke: var(--muted); stroke-width: 1; }
+svg .roof { fill: none; stroke-width: 3; } svg .r1 { stroke: var(--roof1); } svg .r2 { stroke: var(--roof2); stroke-dasharray: 7 5; }
+svg .ridge { stroke: var(--muted); stroke-dasharray: 3 4; }
+svg .pt { stroke: var(--surface); stroke-width: 2; } svg .p1 { fill: var(--pt1); } svg .p2 { fill: var(--pt2); } svg .p3 { fill: var(--pt3); }
+.steps li { margin-bottom: .5em; }
+.trivia-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.trivia { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; }
+.trivia summary { color: var(--ink); font-weight: 600; font-size: .95rem; }
+.trivia p { font-size: .95rem; margin-top: 0; }
+.refs ol { padding-left: 2em; font-size: .9rem; } .refs li { margin-bottom: .5em; }
+.refnote { font-size: .85rem; color: var(--muted); }
+.foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); }
+@media (max-width: 600px) {
+  body { font-size: 16px; } .toc ol ol { columns: 1; } pre { font-size: 12.5px; }
+}
+@media print {
+  details > *:not(summary) { display: block !important; }
+  pre { white-space: pre-wrap; } .toc { break-after: page; } h2 { break-after: avoid; }
+}
+
+.bits { display: flex; flex-wrap: wrap; gap: 0; font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .8rem; margin: .4em 0 1em; }
+.bits span { padding: 3px 6px; border: 1px solid var(--line); }
+.bits .sg { background: var(--b5); } .bits .ex { background: var(--b2); } .bits .mn { background: var(--b1); }
+.bitlabel { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .82rem; color: var(--muted); margin: .8em 0 0; }
+</style>
+<link rel="stylesheet" href="../../../css/article-header.css">
+</head>
+<body class="blog-article-page">
+<div id="site-header"><a href="../../../blog.html">Back to blog</a></div>
+
+<div class="page">
+<header class="hero">
+  <p class="series">GPU Programming Series &middot; Part 9 &middot; AI and Machine Learning</p>
+  <h1>GPU Programming for Artificial Intelligence and Machine Learning</h1>
+  <p class="lede">Almost every modern neural network is trained and served on GPUs. This article explains why: what computations a network actually performs, how those computations map onto GPU hardware, which optimizations are specific to AI workloads, and how the major frameworks and inference engines put it all together. The examples are in PyTorch, Triton, CUDA C++, TensorFlow and JAX, with notes where AMD ROCm differs.</p>
+  <p class="meta">Prerequisites: the earlier parts of the series, especially GPU memory management and execution and performance optimization. General techniques such as occupancy, coalescing, tiling, the roofline model and tensor-core programming with WMMA are covered there and only summarized here. This article focuses on what is different when the workload is a neural network.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#intro">How to use this article</a></li>
+    <li><a href="#ml">GPU-accelerated machine learning</a>
+      <ol>
+        <li><a href="#tensors">Tensor operations</a></li>
+        <li><a href="#gemm">Matrix multiplication</a></li>
+        <li><a href="#conv">Convolution operations</a></li>
+        <li><a href="#attention">Attention mechanisms</a></li>
+        <li><a href="#nn">Neural network computation</a></li>
+        <li><a href="#forward">Forward propagation</a></li>
+        <li><a href="#backprop">Backpropagation</a></li>
+        <li><a href="#grad">Gradient computation</a></li>
+        <li><a href="#autodiff">Automatic differentiation</a></li>
+        <li><a href="#train-infer">Training vs. inference</a></li>
+      </ol></li>
+    <li><a href="#opt">AI-specific optimization</a>
+      <ol>
+        <li><a href="#tc">Tensor cores</a></li>
+        <li><a href="#amp">Mixed-precision training</a></li>
+        <li><a href="#formats">FP64, FP32, FP16, BF16</a></li>
+        <li><a href="#fp8">FP8 and lower-precision computation</a></li>
+        <li><a href="#quant">Quantization</a></li>
+        <li><a href="#mea">Memory-efficient attention</a></li>
+        <li><a href="#ckpt">Gradient checkpointing</a></li>
+        <li><a href="#fusion">Kernel fusion</a></li>
+        <li><a href="#fusedopt">Fused optimizers</a></li>
+        <li><a href="#flash">FlashAttention</a></li>
+        <li><a href="#sparse">Sparse neural networks</a></li>
+        <li><a href="#memopt">GPU memory optimization</a></li>
+      </ol></li>
+    <li><a href="#frameworks">GPU-accelerated AI frameworks</a>
+      <ol>
+        <li><a href="#pytorch">PyTorch</a></li>
+        <li><a href="#tensorflow">TensorFlow</a></li>
+        <li><a href="#jax">JAX</a></li>
+        <li><a href="#ort">ONNX Runtime</a></li>
+        <li><a href="#trt">TensorRT</a></li>
+        <li><a href="#tis">Triton Inference Server</a></li>
+        <li><a href="#vllm">vLLM</a></li>
+        <li><a href="#llamacpp">llama.cpp GPU backends</a></li>
+        <li><a href="#choose">Choosing a stack</a></li>
+      </ol></li>
+    <li><a href="#exercises">Exercises with solutions</a></li>
+    <li><a href="#trivia">Trivia with answers</a></li>
+    <li><a href="#cheatsheet">Quick-reference checklist</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<section id="intro">
+<h2>1. How to use this article</h2>
+<p>Deep learning frameworks such as TensorFlow and PyTorch were designed from the start around GPUs, because the bulk of a neural network&rsquo;s work is dense linear algebra on large arrays <span class="cite">[<a href="#ref1">1</a>,<a href="#ref2">2</a>]</span>. The match was noticed early. In 2009, Raina, Madhavan and Ng reported that GPUs could train large deep belief networks and sparse-coding models dramatically faster than a dual-core CPU <span class="cite">[<a href="#ref3">3</a>]</span>, and in 2012 AlexNet&rsquo;s ImageNet result was obtained by training a convolutional network on two GPUs <span class="cite">[<a href="#ref4">4</a>]</span>.</p>
+<p>The article follows your outline in three parts:</p>
+<ol class="steps">
+<li><strong><a href="#ml">GPU-accelerated machine learning</a></strong> describes the computations: tensors, matrix multiplication, convolution, attention, and how forward and backward passes and automatic differentiation are built from them. Each part has a worked example that counts FLOPs and bytes, because those two numbers decide whether a GPU will be busy or idle.</li>
+<li><strong><a href="#opt">AI-specific optimization</a></strong> covers the techniques that exist because neural networks tolerate low precision, reuse the same shapes millions of times and are often limited by memory: tensor cores, number formats from FP64 to FP4, quantization, FlashAttention, checkpointing, fusion and sparsity.</li>
+<li><strong><a href="#frameworks">GPU-accelerated AI frameworks</a></strong> shows how PyTorch, TensorFlow, JAX, ONNX Runtime, TensorRT, Triton Inference Server, vLLM and llama.cpp use the GPU, with short runnable examples.</li>
+</ol>
+<div class="callout key"><p class="callout-title">Running example hardware</p>
+<p>To keep the arithmetic consistent with the optimization article, worked examples use the NVIDIA A100 40 GB: 312 dense FP16/BF16 tensor TFLOPS, 156 TF32 TFLOPS, 19.5 FP32 TFLOPS on CUDA cores, and 1,555 GB/s of HBM2 bandwidth <span class="cite">[<a href="#ref5">5</a>]</span>. Its roofline ridge point for FP16 tensor-core math is 312&nbsp;/&nbsp;1.555 &asymp; <strong>200 FLOP/byte</strong> <span class="cite">[<a href="#ref6">6</a>]</span>. A kernel with lower arithmetic intensity than that is memory-bound on this GPU.</p></div>
+<div class="callout warn"><p class="callout-title">About the code</p><p>The listings target current releases of each library. APIs in this area move quickly, so check the linked documentation for the version you install. The cloud environment used to write this article has no GPU, so the CUDA and Triton kernels were written against the documented APIs but not compiled or benchmarked here. Treat timings as estimates and measure on your own hardware.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="ml">
+<h2>2. GPU-accelerated machine learning</h2>
+
+<section id="tensors">
+<h3>2.1 Tensor operations</h3>
+<p>A <strong>tensor</strong> in deep learning is an n-dimensional array with a data type, a shape, a memory layout (strides) and a device. Frameworks expose hundreds of tensor operations, but they fall into a few classes with very different performance characteristics:</p>
+<table>
+<thead><tr><th>Class</th><th>Examples</th><th>Arithmetic intensity</th><th>Usually limited by</th></tr></thead>
+<tbody>
+<tr><td>Elementwise (pointwise)</td><td>add, multiply, ReLU, GELU, dropout, type casts</td><td>&lt; 1 FLOP/byte</td><td>Memory bandwidth</td></tr>
+<tr><td>Reductions and normalizations</td><td>sum, mean, softmax, LayerNorm, RMSNorm</td><td>Low (a few FLOPs per element)</td><td>Memory bandwidth</td></tr>
+<tr><td>Data movement</td><td>transpose, permute, concat, gather, embedding lookup</td><td>&asymp; 0</td><td>Memory bandwidth and access pattern</td></tr>
+<tr><td>Contractions</td><td>matmul, batched matmul, convolution, attention scores</td><td>Grows with matrix size</td><td>Tensor-core throughput (when large)</td></tr>
+</tbody></table>
+<p>PyTorch runs operations on the device where their tensors live, queues GPU kernels asynchronously on the current CUDA stream, and returns to Python immediately <span class="cite">[<a href="#ref7">7</a>]</span>. That asynchrony matters when you time code: you must synchronize, or use CUDA events, before reading a clock.</p>
+<div class="example">
+<p class="example-title">Worked example: elementwise operations are memory-bound</p>
+<p>Adding two FP32 tensors of 2<sup>28</sup> elements (1 GiB each) reads 2 GiB and writes 1 GiB, and performs 2<sup>28</sup> FLOPs. Its arithmetic intensity is 2<sup>28</sup>&nbsp;/&nbsp;(3&nbsp;&times;&nbsp;2<sup>30</sup>) &asymp; 0.083 FLOP/byte, about 2,400 times below the A100&rsquo;s ridge point. The best possible time is 3.22&nbsp;GB&nbsp;/&nbsp;1,555&nbsp;GB/s &asymp; 2.1&nbsp;ms, set entirely by bandwidth <span class="cite">[<a href="#ref5">5</a>,<a href="#ref6">6</a>]</span>. Making the arithmetic faster would not help; doing fewer passes over memory (fusion, <a href="#fusion">&sect;3.8</a>) does.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+
+dev = <span class="str">"cuda"</span>                      <span class="cm"># on ROCm builds of PyTorch this is also "cuda"</span>
+x = torch.randn(1 &lt;&lt; 28, device=dev)
+y = torch.randn_like(x)
+
+start, end = torch.cuda.Event(enable_timing=<span class="kw">True</span>), torch.cuda.Event(enable_timing=<span class="kw">True</span>)
+torch.add(x, y)                   <span class="cm"># warm-up (allocator, kernel load)</span>
+start.record()
+<span class="kw">for</span> _ <span class="kw">in</span> range(10):
+    z = torch.add(x, y)
+end.record()
+torch.cuda.synchronize()          <span class="cm"># kernels are asynchronous: wait before reading timers</span>
+ms = start.elapsed_time(end) / 10
+gbytes = 3 * x.numel() * x.element_size() / 1e9
+print(f<span class="str">"{ms:.2f} ms, {gbytes / (ms / 1e3):.0f} GB/s effective"</span>)</code></pre>
+<div class="callout hip"><p class="callout-title">ROCm note</p><p>ROCm builds of PyTorch reuse the <code>torch.cuda</code> interfaces and the <code>"cuda"</code> device string, so code like the above runs unchanged on AMD Instinct GPUs. <code>torch.version.hip</code> tells you which backend you have <span class="cite">[<a href="#ref8">8</a>]</span>.</p></div>
+</section>
+
+<section id="gemm">
+<h3>2.2 Matrix multiplication</h3>
+<p>General matrix multiplication (GEMM), <em>C</em> = &alpha;<em>AB</em> + &beta;<em>C</em>, is the workhorse of deep learning. Fully connected layers, the projections inside attention, the feed-forward blocks of a transformer and (after lowering) convolutions are all GEMMs. Frameworks call vendor libraries such as cuBLAS and cuBLASLt, or CUTLASS-style generated kernels, to do them <span class="cite">[<a href="#ref9">9</a>]</span>.</p>
+<p>For <em>A</em> of size <em>M</em>&times;<em>K</em> and <em>B</em> of size <em>K</em>&times;<em>N</em>, each of the <em>MN</em> outputs needs <em>K</em> multiply&ndash;adds, so</p>
+<p class="formula">FLOPs = 2&middot;M&middot;N&middot;K &nbsp;&nbsp;&nbsp; bytes (minimum) = s&middot;(MK + KN + MN)</p>
+<p>where <em>s</em> is the element size. Arithmetic intensity therefore grows with the matrix dimensions, which is why large GEMMs are compute-bound and can run near the tensor-core peak.</p>
+<div class="example">
+<p class="example-title">Worked example: a square GEMM vs. a matrix&ndash;vector product</p>
+<p><strong>Square FP16 GEMM, M = N = K = 8,192.</strong> FLOPs = 2&nbsp;&times;&nbsp;8,192<sup>3</sup> = 1.10&nbsp;&times;&nbsp;10<sup>12</sup>. Minimum traffic is 2&nbsp;B&nbsp;&times;&nbsp;3&nbsp;&times;&nbsp;8,192<sup>2</sup> = 403&nbsp;MB. Intensity = 1.10&nbsp;&times;&nbsp;10<sup>12</sup>&nbsp;/&nbsp;4.03&nbsp;&times;&nbsp;10<sup>8</sup> &asymp; <strong>2,731 FLOP/byte</strong>, far above the ridge point of 200. At 312 TFLOPS the lower bound is 1.10&nbsp;&times;&nbsp;10<sup>12</sup>&nbsp;/&nbsp;312&nbsp;&times;&nbsp;10<sup>12</sup> &asymp; <strong>3.5&nbsp;ms</strong> <span class="cite">[<a href="#ref5">5</a>]</span>.</p>
+<p><strong>Matrix&ndash;vector (GEMV), M = 1, N = K = 8,192.</strong> FLOPs = 2&nbsp;&times;&nbsp;8,192<sup>2</sup> = 134&nbsp;M, but the whole 128&nbsp;MiB weight matrix must be read. Intensity &asymp; 1 FLOP/byte: memory-bound by a factor of 200. This is exactly the situation of a language model generating one token at a time with batch size 1 (<a href="#train-infer">&sect;2.10</a>).</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">def</span> bench_matmul(m, n, k, dtype=torch.float16, iters=20):
+    a = torch.randn(m, k, device=<span class="str">"cuda"</span>, dtype=dtype)
+    b = torch.randn(k, n, device=<span class="str">"cuda"</span>, dtype=dtype)
+    <span class="kw">for</span> _ <span class="kw">in</span> range(3):
+        a @ b                                     <span class="cm"># warm-up; cuBLAS picks an algorithm</span>
+    s, e = torch.cuda.Event(<span class="kw">True</span>), torch.cuda.Event(<span class="kw">True</span>)
+    s.record()
+    <span class="kw">for</span> _ <span class="kw">in</span> range(iters):
+        c = a @ b
+    e.record(); torch.cuda.synchronize()
+    sec = s.elapsed_time(e) / 1e3 / iters
+    flops = 2 * m * n * k
+    bytes_ = a.element_size() * (m * k + k * n + m * n)
+    print(f<span class="str">"{m}x{n}x{k}: {flops / sec / 1e12:6.1f} TFLOP/s, "</span>
+          f<span class="str">"AI = {flops / bytes_:7.1f} FLOP/B"</span>)
+
+bench_matmul(8192, 8192, 8192)   <span class="cm"># compute-bound: approaches the tensor-core peak</span>
+bench_matmul(1, 8192, 8192)      <span class="cm"># memory-bound: limited by HBM bandwidth</span>
+<span class="cm"># FP32 inputs may use TF32 tensor cores; see torch.backends.cuda.matmul.allow_tf32</span></code></pre>
+<p>Libraries reach high efficiency by tiling the problem into blocks that fit in shared memory and registers, so that each element loaded from DRAM is reused many times. The optimization article (Part 8) develops tiling and the WMMA tensor-core API in detail. From the AI programmer&rsquo;s side, the practical rules are to keep GEMM dimensions large and multiples of 8 or 16 for FP16 (so tensor-core tiles are full), to batch small independent matmuls into one batched GEMM, and to prefer layouts the library supports natively <span class="cite">[<a href="#ref5">5</a>,<a href="#ref9">9</a>]</span>.</p>
+</section>
+
+<section id="conv">
+<h3>2.3 Convolution operations</h3>
+<p>A 2-D convolution layer with <em>N</em> images, <em>C</em> input channels, <em>K</em> filters of size <em>R</em>&times;<em>S</em>, and output size <em>P</em>&times;<em>Q</em> computes</p>
+<p class="formula">y[n,k,p,q] = &Sigma;<sub>c,r,s</sub> x[n, c, p&middot;u + r, q&middot;v + s] &middot; w[k,c,r,s] &nbsp;&nbsp;&nbsp; FLOPs = 2&middot;N&middot;K&middot;P&middot;Q&middot;C&middot;R&middot;S</p>
+<p>with strides <em>u</em> and <em>v</em>. cuDNN, the NVIDIA library behind most framework convolutions, implements several algorithms. The best-known lowers convolution to GEMM: unroll each receptive field into a column (<em>im2col</em>) so that the layer becomes one matrix multiply of size (N&middot;P&middot;Q)&nbsp;&times;&nbsp;(C&middot;R&middot;S) by (C&middot;R&middot;S)&nbsp;&times;&nbsp;K. cuDNN&rsquo;s implicit-GEMM variant forms those tiles on the fly in on-chip memory instead of materializing the large unrolled matrix <span class="cite">[<a href="#ref10">10</a>]</span>. Other algorithms include FFT-based convolution and Winograd&rsquo;s minimal filtering, which for a 2&times;2 output tile of a 3&times;3 filter, F(2&times;2,&nbsp;3&times;3), uses 16 multiplications instead of 36, a 2.25&times; reduction <span class="cite">[<a href="#ref11">11</a>]</span>. Frameworks can benchmark the available algorithms per layer shape and cache the fastest (in PyTorch, <code>torch.backends.cudnn.benchmark = True</code>) <span class="cite">[<a href="#ref12">12</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Worked example: the first layer of ResNet-50</p>
+<p>ResNet-50 begins with 64 filters of size 7&times;7 and stride 2 on a 224&times;224&times;3 image, producing a 112&times;112 output <span class="cite">[<a href="#ref13">13</a>]</span>. FLOPs per image = 2&nbsp;&times;&nbsp;64&nbsp;&times;&nbsp;112&nbsp;&times;&nbsp;112&nbsp;&times;&nbsp;3&nbsp;&times;&nbsp;7&nbsp;&times;&nbsp;7 = <strong>236&nbsp;MFLOP</strong> (118 million multiply&ndash;adds). As an im2col GEMM, M = 12,544 output pixels, N = 64 filters and K = 147. The unrolled input matrix holds 12,544&nbsp;&times;&nbsp;147 &asymp; 1.84&nbsp;M values, about 12&times; the 150,528 values of the original image, which is why implicit GEMM avoids building it in DRAM <span class="cite">[<a href="#ref10">10</a>]</span>.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+N, C, H, W, K, R, S, stride = 8, 3, 224, 224, 64, 7, 7, 2
+x = torch.randn(N, C, H, W, device=<span class="str">"cuda"</span>)
+w = torch.randn(K, C, R, S, device=<span class="str">"cuda"</span>)
+
+<span class="cm"># im2col: each column is one receptive field of length C*R*S</span>
+cols = F.unfold(x, kernel_size=(R, S), stride=stride, padding=3)    <span class="cm"># (N, C*R*S, P*Q)</span>
+y_gemm = (w.view(K, -1) @ cols).view(N, K, 112, 112)                 <span class="cm"># one GEMM per image</span>
+
+y_ref = F.conv2d(x, w, stride=stride, padding=3)                     <span class="cm"># cuDNN</span>
+print(torch.allclose(y_gemm, y_ref, atol=1e-3, rtol=1e-3))           <span class="cm"># True (TF32 may add small error)</span>
+
+torch.backends.cudnn.benchmark = <span class="kw">True</span>   <span class="cm"># autotune conv algorithms for fixed input shapes</span>
+x_cl = x.to(memory_format=torch.channels_last)  <span class="cm"># NHWC layout favours tensor-core kernels</span></code></pre>
+<p>Layout matters for tensor cores. cuDNN&rsquo;s tensor-core convolution paths prefer channels-last (NHWC) data with channel counts that are multiples of 8 for FP16, and frameworks insert transposes when the layout does not match <span class="cite">[<a href="#ref12">12</a>]</span>.</p>
+</section>
+
+<section id="attention">
+<h3>2.4 Attention mechanisms</h3>
+<p>The transformer replaced recurrence with <strong>scaled dot-product attention</strong> <span class="cite">[<a href="#ref14">14</a>]</span>:</p>
+<p class="formula">Attention(Q, K, V) = softmax(Q K<sup>T</sup> / &radic;d<sub>k</sub>) V</p>
+<p>For a sequence of <em>n</em> tokens and head dimension <em>d</em>, <em>QK</em><sup>T</sup> is an <em>n</em>&times;<em>n</em> matrix of scores. Multi-head attention runs <em>h</em> such heads in parallel on learned projections of the input and concatenates the results <span class="cite">[<a href="#ref14">14</a>]</span>. The cost has two parts:</p>
+<ul>
+<li><strong>Compute:</strong> <em>QK</em><sup>T</sup> and <em>PV</em> each take 2<em>n</em><sup>2</sup><em>d</em> FLOPs per head, so 4<em>n</em><sup>2</sup><em>d</em>&middot;<em>h</em> = 4<em>n</em><sup>2</sup><em>d</em><sub>model</sub> per layer per sequence. Both are batched GEMMs and run well on tensor cores.</li>
+<li><strong>Memory:</strong> a straightforward implementation writes the <em>n</em>&times;<em>n</em> score matrix to DRAM, reads it for the softmax, writes the probabilities, and reads them again for <em>PV</em>. Softmax is a bandwidth-bound reduction, so for long sequences this memory traffic, not the FLOPs, dominates run time <span class="cite">[<a href="#ref15">15</a>]</span>.</li>
+</ul>
+<div class="example">
+<p class="example-title">Worked example: the n&sup2; problem</p>
+<p>With <em>n</em> = 8,192 tokens and <em>h</em> = 32 heads, one layer&rsquo;s score matrices for one sequence hold 8,192<sup>2</sup>&nbsp;&times;&nbsp;32 = 2.15&nbsp;&times;&nbsp;10<sup>9</sup> values. In FP16 that is <strong>4.3&nbsp;GB</strong>, per layer and per sequence, before the softmax output and dropout mask are stored for the backward pass. Doubling the context length quadruples it. Memory-efficient attention (<a href="#mea">&sect;3.6</a>) and FlashAttention (<a href="#flash">&sect;3.10</a>) remove this term entirely by never materializing the matrix.</p>
+</div>
+<p>The key enabling trick is the <strong>online softmax</strong>. A numerically safe softmax subtracts the row maximum before exponentiating, which seems to need one pass for the maximum, one for the sum, and one for the output. Milakov and Gimelshein showed that the maximum and the normalizer can be computed together in a single pass by rescaling the running sum whenever a new maximum appears <span class="cite">[<a href="#ref16">16</a>]</span>:</p>
+<p class="formula">m<sub>j</sub> = max(m<sub>j&minus;1</sub>, x<sub>j</sub>) &nbsp;&nbsp;&nbsp; d<sub>j</sub> = d<sub>j&minus;1</sub>&middot;e<sup>m<sub>j&minus;1</sub>&minus;m<sub>j</sub></sup> + e<sup>x<sub>j</sub>&minus;m<sub>j</sub></sup></p>
+<p>Two partial results (<em>m</em><sub>a</sub>, <em>d</em><sub>a</sub>) and (<em>m</em><sub>b</sub>, <em>d</em><sub>b</sub>) combine the same way, which makes the computation parallel and lets it run across a warp with shuffles.</p>
+<div class="example">
+<p class="example-title">Listing: a warp-per-row online softmax in CUDA</p>
+<pre><code class="cuda"><span class="pp">#include</span> &lt;cmath&gt;
+<span class="pp">#include</span> &lt;cuda_runtime.h&gt;
+
+<span class="cm">// One warp (32 threads) computes softmax over one row of length cols.</span>
+<span class="cm">// Pass 1: online max + normalizer (Milakov &amp; Gimelshein). Pass 2: write outputs.</span>
+<span class="kw">__global__</span> <span class="kw">void</span> softmax_rows(<span class="kw">const</span> <span class="kw">float</span>* <span class="kw">__restrict__</span> x, <span class="kw">float</span>* <span class="kw">__restrict__</span> y,
+                             <span class="kw">int</span> rows, <span class="kw">int</span> cols) {
+    <span class="kw">int</span> row  = (blockIdx.x * blockDim.x + threadIdx.x) / 32;  <span class="cm">// blockDim.x must be a multiple of 32</span>
+    <span class="kw">int</span> lane = threadIdx.x % 32;
+    <span class="kw">if</span> (row &gt;= rows) <span class="kw">return</span>;                                  <span class="cm">// whole warp exits together</span>
+    <span class="kw">const</span> <span class="kw">float</span>* xr = x + (size_t)row * cols;
+    <span class="kw">float</span>*       yr = y + (size_t)row * cols;
+
+    <span class="kw">float</span> m = -INFINITY, d = 0.f;                             <span class="cm">// running max and normalizer</span>
+    <span class="kw">for</span> (<span class="kw">int</span> j = lane; j &lt; cols; j += 32) {                   <span class="cm">// coalesced: lanes read consecutive values</span>
+        <span class="kw">float</span> v  = xr[j];
+        <span class="kw">float</span> mn = fmaxf(m, v);
+        d = d * __expf(m - mn) + __expf(v - mn);
+        m = mn;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> off = 16; off &gt; 0; off &gt;&gt;= 1) {                  <span class="cm">// butterfly combine across the warp</span>
+        <span class="kw">float</span> m2 = __shfl_xor_sync(0xffffffffu, m, off);
+        <span class="kw">float</span> d2 = __shfl_xor_sync(0xffffffffu, d, off);
+        <span class="kw">float</span> mn = fmaxf(m, m2);
+        <span class="kw">if</span> (mn == -INFINITY) continue;                        <span class="cm">// both partials empty (cols &lt; 32)</span>
+        d = d * __expf(m - mn) + d2 * __expf(m2 - mn);
+        m = mn;
+    }
+    <span class="kw">float</span> inv = 1.f / d;
+    <span class="kw">for</span> (<span class="kw">int</span> j = lane; j &lt; cols; j += 32)
+        yr[j] = __expf(xr[j] - m) * inv;
+}
+
+<span class="cm">// launch: 8 warps (rows) per 256-thread block</span>
+<span class="cm">// softmax_rows&lt;&lt;&lt;(rows + 7) / 8, 256&gt;&gt;&gt;(d_x, d_y, rows, cols);</span></code></pre>
+<p>This reads the row twice and writes it once, instead of three reads and one write for the textbook three-pass version. <code>__expf</code> is the fast hardware approximation; use <code>expf</code> if you need full FP32 accuracy <span class="cite">[<a href="#ref17">17</a>]</span>. A softmax like this is the building block of FlashAttention, which applies the same rescaling to the running output as well as the normalizer.</p>
+</div>
+<p>During generation, a decoder-only transformer caches the keys and values of all previous tokens (the <strong>KV cache</strong>) so that each new token needs only one new row of <em>Q</em>. The cache grows linearly with sequence length and batch size, and serving systems are often limited by its size (<a href="#vllm">&sect;4.7</a>) <span class="cite">[<a href="#ref18">18</a>]</span>. Multi-query attention shares one key/value head among all query heads <span class="cite">[<a href="#ref19">19</a>]</span>, and grouped-query attention shares each key/value head among a group of query heads <span class="cite">[<a href="#ref20">20</a>]</span>. Both shrink the KV cache and the bandwidth needed to read it.</p>
+<pre><code class="py"><span class="kw">import</span> math, torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+B, H, n, d = 4, 16, 2048, 64
+q, k, v = (torch.randn(B, H, n, d, device=<span class="str">"cuda"</span>, dtype=torch.float16) <span class="kw">for</span> _ <span class="kw">in</span> range(3))
+
+<span class="kw">def</span> naive_attention(q, k, v, causal=<span class="kw">True</span>):
+    s = (q @ k.transpose(-2, -1)) / math.sqrt(q.size(-1))       <span class="cm"># (B, H, n, n) materialized</span>
+    <span class="kw">if</span> causal:
+        mask = torch.ones(n, n, device=q.device, dtype=torch.bool).triu(1)
+        s = s.masked_fill(mask, float(<span class="str">"-inf"</span>))
+    <span class="kw">return</span> torch.softmax(s.float(), dim=-1).to(q.dtype) @ v
+
+<span class="cm"># Fused attention: PyTorch dispatches to a FlashAttention or memory-efficient kernel</span>
+out = F.scaled_dot_product_attention(q, k, v, is_causal=<span class="kw">True</span>)
+print((out - naive_attention(q, k, v)).abs().max())             <span class="cm"># small FP16 differences only</span></code></pre>
+<p><code>scaled_dot_product_attention</code> chooses among a FlashAttention kernel, a memory-efficient kernel and a plain C++ implementation, depending on the inputs and hardware <span class="cite">[<a href="#ref21">21</a>]</span>.</p>
+</section>
+
+<section id="nn">
+<h3>2.5 Neural network computation</h3>
+<p>A neural network is a composition of differentiable functions (layers) with learnable parameters. Training adjusts those parameters by gradient descent on a loss function, using gradients computed by backpropagation <span class="cite">[<a href="#ref22">22</a>,<a href="#ref23">23</a>]</span>. One training step has four phases, each with its own GPU profile:</p>
+<table>
+<thead><tr><th>Phase</th><th>What happens</th><th>Typical GPU profile</th></tr></thead>
+<tbody>
+<tr><td>Forward pass</td><td>Compute activations layer by layer; save the ones needed for gradients</td><td>GEMM- and attention-heavy; memory grows with saved activations</td></tr>
+<tr><td>Loss</td><td>Compare the output with the target</td><td>Small reduction</td></tr>
+<tr><td>Backward pass</td><td>Propagate gradients from the loss to every parameter</td><td>About 2&times; the forward FLOPs; frees saved activations as it goes</td></tr>
+<tr><td>Optimizer step</td><td>Update parameters from gradients and optimizer state</td><td>Elementwise over all parameters; bandwidth-bound</td></tr>
+</tbody></table>
+<p>For a dense transformer with <em>N</em> parameters, Kaplan et al. estimate the forward pass at about 2<em>N</em> FLOPs per token and a full training step (forward plus backward) at about 6<em>N</em> FLOPs per token, ignoring the attention term that grows with context length <span class="cite">[<a href="#ref24">24</a>]</span>. This rule of thumb is the quickest way to estimate how long a training run will take on a given number of GPUs.</p>
+<div class="example">
+<p class="example-title">Worked example: how long does training take?</p>
+<p>Training a 7&nbsp;B-parameter model on 1 trillion tokens needs about 6&nbsp;&times;&nbsp;7&nbsp;&times;&nbsp;10<sup>9</sup>&nbsp;&times;&nbsp;10<sup>12</sup> = 4.2&nbsp;&times;&nbsp;10<sup>22</sup> FLOPs <span class="cite">[<a href="#ref24">24</a>]</span>. If 64 A100 GPUs each sustain 50% of the 312 TFLOPS BF16 peak, the cluster delivers 64&nbsp;&times;&nbsp;156&nbsp;&times;&nbsp;10<sup>12</sup> &asymp; 1.0&nbsp;&times;&nbsp;10<sup>16</sup> FLOP/s, and the run takes 4.2&nbsp;&times;&nbsp;10<sup>22</sup>&nbsp;/&nbsp;1.0&nbsp;&times;&nbsp;10<sup>16</sup> &asymp; 4.2&nbsp;&times;&nbsp;10<sup>6</sup>&nbsp;s, or about <strong>49 days</strong>. The fraction of peak actually achieved, called model FLOPs utilization, is therefore one of the most important numbers in large-scale training.</p>
+</div>
+</section>
+
+<section id="forward">
+<h3>2.6 Forward propagation</h3>
+<p>The forward pass evaluates the network on a mini-batch. For a fully connected layer with input <em>X</em> (batch &times; features), weights <em>W</em> and bias <em>b</em>, it computes <em>Z</em> = <em>XW</em> + <em>b</em> and then an activation <em>A</em> = &sigma;(<em>Z</em>). Batching turns many matrix&ndash;vector products into one GEMM, which is why larger batches use the GPU more efficiently <span class="cite">[<a href="#ref23">23</a>]</span>.</p>
+<p>During training, the forward pass must also <strong>save tensors for the backward pass</strong>: the input to every matmul (to compute the weight gradient) and whatever each nonlinearity needs to compute its derivative. In PyTorch, each operation records a node in the autograd graph together with these saved tensors <span class="cite">[<a href="#ref25">25</a>]</span>. In inference, nothing needs to be saved, which is one reason inference needs much less memory.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+
+torch.manual_seed(0)
+B, D_in, D_h, D_out = 256, 1024, 4096, 10
+X = torch.randn(B, D_in, device=<span class="str">"cuda"</span>)
+y = torch.randint(0, D_out, (B,), device=<span class="str">"cuda"</span>)
+W1 = (torch.randn(D_in, D_h, device=<span class="str">"cuda"</span>) * D_in ** -0.5).requires_grad_()
+b1 = torch.zeros(D_h, device=<span class="str">"cuda"</span>, requires_grad=<span class="kw">True</span>)
+W2 = (torch.randn(D_h, D_out, device=<span class="str">"cuda"</span>) * D_h ** -0.5).requires_grad_()
+b2 = torch.zeros(D_out, device=<span class="str">"cuda"</span>, requires_grad=<span class="kw">True</span>)
+
+<span class="cm"># Forward: two GEMMs, a ReLU and a softmax cross-entropy</span>
+Z1 = X @ W1 + b1           <span class="cm"># (B, D_h)   GEMM + broadcast add</span>
+A1 = torch.relu(Z1)        <span class="cm"># saved for backward (ReLU needs to know where Z1 &gt; 0)</span>
+Z2 = A1 @ W2 + b2          <span class="cm"># (B, D_out)</span>
+loss = torch.nn.functional.cross_entropy(Z2, y)
+print(loss.grad_fn, loss.grad_fn.next_functions)   <span class="cm"># the recorded graph</span></code></pre>
+</section>
+
+<section id="backprop">
+<h3>2.7 Backpropagation</h3>
+<p>Backpropagation applies the chain rule from the loss back to the inputs, reusing each intermediate result so that the gradient with respect to <em>every</em> parameter costs only a small constant multiple of the forward pass <span class="cite">[<a href="#ref22">22</a>]</span>. For the layer <em>Z</em> = <em>XW</em>, given the upstream gradient <em>G</em> = &part;<em>L</em>/&part;<em>Z</em>:</p>
+<p class="formula">&part;L/&part;W = X<sup>T</sup> G &nbsp;&nbsp;&nbsp; &part;L/&part;X = G W<sup>T</sup> &nbsp;&nbsp;&nbsp; &part;L/&part;b = &Sigma;<sub>batch</sub> G</p>
+<p>Each forward GEMM therefore produces two backward GEMMs of the same size, one for the weight gradient and one for the input gradient. That is where the &ldquo;backward = 2&times; forward&rdquo; rule and the total of 6<em>N</em> FLOPs per token come from <span class="cite">[<a href="#ref24">24</a>]</span>. The backward pass runs in reverse layer order, so it consumes activations in the opposite order to how they were produced, and the peak memory of a training step occurs at the start of the backward pass, when all saved activations are alive.</p>
+<pre><code class="py"><span class="cm"># Manual backward for the MLP above, checked against autograd</span>
+<span class="kw">with</span> torch.no_grad():
+    P = torch.softmax(Z2, dim=1)
+    G2 = P.clone(); G2[torch.arange(B), y] -= 1; G2 /= B   <span class="cm"># dL/dZ2 for mean cross-entropy</span>
+    dW2 = A1.T @ G2                                          <span class="cm"># weight gradient: GEMM</span>
+    db2 = G2.sum(0)
+    G1 = (G2 @ W2.T) * (Z1 &gt; 0)                              <span class="cm"># input gradient GEMM, then ReLU mask</span>
+    dW1 = X.T @ G1
+    db1 = G1.sum(0)
+
+loss.backward()                                              <span class="cm"># autograd does the same</span>
+<span class="kw">for</span> name, mine, ref <span class="kw">in</span> [(<span class="str">"W1"</span>, dW1, W1.grad), (<span class="str">"b1"</span>, db1, b1.grad),
+                        (<span class="str">"W2"</span>, dW2, W2.grad), (<span class="str">"b2"</span>, db2, b2.grad)]:
+    print(name, torch.allclose(mine, ref, atol=1e-5))</code></pre>
+</section>
+
+<section id="grad">
+<h3>2.8 Gradient computation</h3>
+<p>On a GPU, computing gradients raises practical issues beyond the calculus:</p>
+<ul>
+<li><strong>Reductions.</strong> Bias gradients and the weight gradient&rsquo;s sum over the batch are reductions. Floating-point addition is not associative, so parallel reductions using atomics can give slightly different results from run to run. PyTorch offers <code>torch.use_deterministic_algorithms(True)</code> to choose deterministic kernels where they exist, at some cost in speed <span class="cite">[<a href="#ref7">7</a>,<a href="#ref25">25</a>]</span>.</li>
+<li><strong>Accumulation.</strong> Gradients from several micro-batches can be summed before the optimizer step (gradient accumulation), which simulates a larger batch without more activation memory. PyTorch accumulates into <code>.grad</code> by default, which is why training loops call <code>zero_grad()</code> <span class="cite">[<a href="#ref25">25</a>]</span>.</li>
+<li><strong>Precision.</strong> Small gradient values underflow in FP16. Mixed-precision training addresses this with loss scaling (<a href="#amp">&sect;3.2</a>) <span class="cite">[<a href="#ref26">26</a>]</span>.</li>
+<li><strong>Checking.</strong> Finite differences provide a reference to test hand-written backward functions. <code>torch.autograd.gradcheck</code> compares analytical and numerical Jacobians, and should be run in FP64 <span class="cite">[<a href="#ref25">25</a>]</span>.</li>
+</ul>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">class</span> SquaredReLU(torch.autograd.Function):
+    <span class="str">"""y = relu(x)^2, with a hand-written backward."""</span>
+    @staticmethod
+    <span class="kw">def</span> forward(ctx, x):
+        r = torch.relu(x)
+        ctx.save_for_backward(r)          <span class="cm"># save only what backward needs</span>
+        <span class="kw">return</span> r * r
+
+    @staticmethod
+    <span class="kw">def</span> backward(ctx, grad_out):
+        (r,) = ctx.saved_tensors
+        <span class="kw">return</span> grad_out * 2 * r           <span class="cm"># d/dx relu(x)^2 = 2 relu(x)</span>
+
+x = torch.randn(64, dtype=torch.float64, device=<span class="str">"cuda"</span>, requires_grad=<span class="kw">True</span>)
+print(torch.autograd.gradcheck(SquaredReLU.apply, (x,)))   <span class="cm"># True</span></code></pre>
+</section>
+
+<section id="autodiff">
+<h3>2.9 Automatic differentiation</h3>
+<p><strong>Automatic differentiation</strong> (AD) computes exact derivatives of a program by applying the chain rule to its elementary operations. It is neither symbolic differentiation nor numerical finite differences <span class="cite">[<a href="#ref27">27</a>]</span>. <em>Forward mode</em> propagates derivatives alongside values and costs one pass per input direction. <em>Reverse mode</em> records the computation and then propagates adjoints backward, so it costs one backward pass per <em>output</em>. Because a loss is a single scalar and a network has millions or billions of inputs (its parameters), reverse mode is the right choice for training; backpropagation is reverse-mode AD applied to neural networks <span class="cite">[<a href="#ref27">27</a>,<a href="#ref28">28</a>]</span>.</p>
+<p>Frameworks implement reverse mode in two ways:</p>
+<ul>
+<li><strong>Define-by-run (tape-based).</strong> PyTorch records operations as they execute in Python, building the graph dynamically each iteration <span class="cite">[<a href="#ref2">2</a>,<a href="#ref25">25</a>]</span>.</li>
+<li><strong>Trace-and-transform.</strong> JAX traces a Python function into an intermediate representation and applies program transformations such as <code>grad</code>, <code>vmap</code> and <code>jit</code> to it, then compiles the result with XLA <span class="cite">[<a href="#ref29">29</a>,<a href="#ref30">30</a>]</span>. TensorFlow&rsquo;s <code>GradientTape</code> records operations for differentiation, and <code>tf.function</code> traces Python into a graph <span class="cite">[<a href="#ref1">1</a>]</span>.</li>
+</ul>
+<p>The core of reverse mode fits in a few dozen lines. This scalar version shows the tape, the topological ordering and the accumulation of adjoints that every framework performs on whole tensors:</p>
+<pre><code class="py"><span class="kw">import</span> math
+
+<span class="kw">class</span> Value:
+    <span class="str">"""A scalar that records how it was computed (a one-number tensor with autograd)."""</span>
+    <span class="kw">def</span> __init__(self, data, parents=(), backward=<span class="kw">lambda</span>: <span class="kw">None</span>):
+        self.data, self.grad, self._parents, self._backward = data, 0.0, parents, backward
+
+    <span class="kw">def</span> __add__(self, other):
+        other = other <span class="kw">if</span> isinstance(other, Value) <span class="kw">else</span> Value(other)
+        out = Value(self.data + other.data, (self, other))
+        <span class="kw">def</span> _backward():
+            self.grad += out.grad            <span class="cm"># d(a+b)/da = 1</span>
+            other.grad += out.grad
+        out._backward = _backward
+        <span class="kw">return</span> out
+
+    <span class="kw">def</span> __mul__(self, other):
+        other = other <span class="kw">if</span> isinstance(other, Value) <span class="kw">else</span> Value(other)
+        out = Value(self.data * other.data, (self, other))
+        <span class="kw">def</span> _backward():
+            self.grad += other.data * out.grad   <span class="cm"># d(ab)/da = b</span>
+            other.grad += self.data * out.grad
+        out._backward = _backward
+        <span class="kw">return</span> out
+
+    <span class="kw">def</span> tanh(self):
+        t = math.tanh(self.data)
+        out = Value(t, (self,))
+        <span class="kw">def</span> _backward():
+            self.grad += (1 - t * t) * out.grad
+        out._backward = _backward
+        <span class="kw">return</span> out
+
+    <span class="kw">def</span> backward(self):
+        order, seen = [], set()
+        <span class="kw">def</span> visit(v):                         <span class="cm"># topological sort of the recorded graph</span>
+            <span class="kw">if</span> v <span class="kw">not</span> <span class="kw">in</span> seen:
+                seen.add(v)
+                <span class="kw">for</span> p <span class="kw">in</span> v._parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.grad = 1.0
+        <span class="kw">for</span> v <span class="kw">in</span> reversed(order):             <span class="cm"># reverse mode: outputs before inputs</span>
+            v._backward()
+
+w, x, b = Value(0.5), Value(2.0), Value(-0.3)
+y = (w * x + b).tanh()
+y.backward()
+print(y.data, w.grad, x.grad, b.grad)         <span class="cm"># dy/dw = (1 - y^2) * x, etc.</span></code></pre>
+<p>A tensor framework does the same thing, except that each node is a GPU kernel and each <code>_backward</code> launches one or more backward kernels. Compilers such as TorchInductor and XLA can then fuse the backward kernels as well (<a href="#fusion">&sect;3.8</a>) <span class="cite">[<a href="#ref31">31</a>,<a href="#ref32">32</a>]</span>.</p>
+</section>
+
+<section id="train-infer">
+<h3>2.10 Training vs. inference</h3>
+<p>Training and inference run the same forward computation, but almost everything else differs:</p>
+<table>
+<thead><tr><th></th><th>Training</th><th>Inference</th></tr></thead>
+<tbody>
+<tr><td>Passes</td><td>Forward + backward + optimizer step</td><td>Forward only</td></tr>
+<tr><td>Memory per parameter</td><td>About 16 bytes with mixed-precision Adam (FP16 weights and gradients, FP32 master weights, momentum and variance), plus activations <span class="cite">[<a href="#ref33">33</a>]</span></td><td>2 bytes in FP16/BF16, 1 in INT8/FP8, about 0.5 at 4 bits; plus the KV cache for transformers</td></tr>
+<tr><td>Activations</td><td>Saved for the backward pass; often dominate memory <span class="cite">[<a href="#ref34">34</a>]</span></td><td>Discarded immediately after use</td></tr>
+<tr><td>Batch</td><td>Large and fixed, chosen for throughput and convergence</td><td>Driven by traffic; often small; latency matters</td></tr>
+<tr><td>Precision</td><td>BF16/FP16 with FP32 master weights; FP8 on newer GPUs <span class="cite">[<a href="#ref26">26</a>,<a href="#ref35">35</a>]</span></td><td>FP16, INT8, FP8, 4-bit weights <span class="cite">[<a href="#ref36">36</a>,<a href="#ref37">37</a>]</span></td></tr>
+<tr><td>Typical limiter</td><td>Tensor-core throughput, inter-GPU communication</td><td>Memory bandwidth (decode), compute (prefill), memory capacity (KV cache) <span class="cite">[<a href="#ref18">18</a>]</span></td></tr>
+<tr><td>Tools</td><td>PyTorch, JAX, TensorFlow</td><td>TensorRT, ONNX Runtime, Triton Inference Server, vLLM, llama.cpp</td></tr>
+</tbody></table>
+<div class="example">
+<p class="example-title">Worked example: the bandwidth ceiling on token generation</p>
+<p>Generating one token with a 7&nbsp;B-parameter model at batch size 1 does about 2&nbsp;&times;&nbsp;7&nbsp;&times;&nbsp;10<sup>9</sup> = 14 GFLOPs <span class="cite">[<a href="#ref24">24</a>]</span>, but it must read all 14&nbsp;GB of FP16 weights. On an A100 that takes at least 14&nbsp;GB&nbsp;/&nbsp;1,555&nbsp;GB/s &asymp; 9.0&nbsp;ms, so the ceiling is about <strong>111 tokens/s</strong>, using under 1% of the tensor-core peak. There are three ways to raise it: read fewer bytes per weight (quantize to INT8 or 4 bits, <a href="#quant">&sect;3.5</a>), share each weight read among more tokens (batching many requests, <a href="#vllm">&sect;4.7</a>), or both. Prompt processing (&ldquo;prefill&rdquo;) handles all prompt tokens at once, so it behaves like a large GEMM and is compute-bound.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+
+model = torch.nn.Sequential(torch.nn.Linear(1024, 4096), torch.nn.GELU(),
+                            torch.nn.Linear(4096, 1024)).cuda()
+
+<span class="cm"># Training step: autograd records the graph and saves activations</span>
+opt = torch.optim.AdamW(model.parameters(), lr=1e-4)
+x = torch.randn(512, 1024, device=<span class="str">"cuda"</span>)
+loss = model(x).pow(2).mean()
+loss.backward(); opt.step(); opt.zero_grad(set_to_none=<span class="kw">True</span>)
+
+<span class="cm"># Inference: no graph, no saved activations, half-precision weights</span>
+model.eval().half()
+<span class="kw">with</span> torch.inference_mode():          <span class="cm"># stronger than no_grad: also skips version tracking</span>
+    y = model(x.half())</code></pre>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section id="opt">
+<h2>3. AI-specific optimization</h2>
+<p>General GPU optimization (occupancy, coalescing, tiling, overlap) applies to AI code as to any other. This section covers the techniques that exist <em>because</em> the workload is a neural network: networks tolerate reduced precision, their memory is dominated by a few predictable kinds of tensors, and a small set of operators (GEMM, attention, normalization, the optimizer step) accounts for nearly all run time.</p>
+
+<section id="tc">
+<h3>3.1 Tensor cores</h3>
+<p>Tensor cores perform small matrix multiply&ndash;accumulate operations, <em>D</em> = <em>A</em>&times;<em>B</em> + <em>C</em>, as single instructions. Part 8 of this series covers how to program them directly. For AI work, what matters most is which data types each generation accelerates, because that decides which precision recipe pays off:</p>
+<table>
+<thead><tr><th>Generation</th><th>AI-relevant tensor-core data types and features</th><th>Ref.</th></tr></thead>
+<tbody>
+<tr><td>Volta V100 (2017)</td><td>FP16 inputs with FP16 or FP32 accumulation; 640 tensor cores, 125 tensor TFLOPS</td><td><span class="cite">[<a href="#ref38">38</a>]</span></td></tr>
+<tr><td>Ampere A100 (2020)</td><td>Adds TF32 (default for FP32 matmuls in some frameworks), BF16, FP64, INT8/INT4, and 2:4 structured sparsity</td><td><span class="cite">[<a href="#ref5">5</a>]</span></td></tr>
+<tr><td>Hopper H100 (2022)</td><td>Adds FP8 (E4M3 and E5M2) and the Transformer Engine; twice the A100&rsquo;s per-SM clock-for-clock MMA rate on equivalent types and four times with FP8 versus A100 FP16</td><td><span class="cite">[<a href="#ref39">39</a>]</span></td></tr>
+<tr><td>Blackwell (2024)</td><td>Adds FP4 and FP6, a second-generation Transformer Engine and fine-grained (micro-tensor) scaling</td><td><span class="cite">[<a href="#ref40">40</a>]</span></td></tr>
+<tr><td>AMD CDNA 3 / MI300 (2023)</td><td>Matrix cores with FP8, BF16, FP16, TF32 and INT8, and sparsity support</td><td><span class="cite">[<a href="#ref41">41</a>]</span></td></tr>
+</tbody></table>
+<p>Most AI programmers use tensor cores indirectly through cuBLAS, cuDNN or compiled kernels. Two rules decide whether those libraries can use them: the data type must be one that the hardware accelerates, and the matrix dimensions should be multiples of the tile size (8 elements for FP16 is the classic guidance) so that no tile is partly empty <span class="cite">[<a href="#ref5">5</a>,<a href="#ref9">9</a>]</span>. For FP32 models, Ampere and later can route matmuls through TF32, which keeps FP32&rsquo;s range with a 10-bit mantissa and runs 8&times; faster than FP32 on CUDA cores on the A100 (156 vs. 19.5 TFLOPS) <span class="cite">[<a href="#ref5">5</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="cm"># Allow TF32 tensor cores for FP32 matmuls ("high"), or keep strict FP32 ("highest")</span>
+torch.set_float32_matmul_precision(<span class="str">"high"</span>)
+torch.backends.cudnn.allow_tf32 = <span class="kw">True</span>          <span class="cm"># convolutions</span>
+
+<span class="cm"># Pad awkward dimensions: a vocabulary of 50,257 is not a multiple of 8</span>
+vocab, pad_to = 50257, 64
+padded_vocab = (vocab + pad_to - 1) // pad_to * pad_to   <span class="cm"># 50,304</span>
+lm_head = torch.nn.Linear(4096, padded_vocab, bias=<span class="kw">False</span>, device=<span class="str">"cuda"</span>, dtype=torch.bfloat16)</code></pre>
+</section>
+
+<section id="amp">
+<h3>3.2 Mixed-precision training</h3>
+<p>Mixed-precision training runs most operations in a 16-bit format while keeping numerically sensitive values in FP32. Micikevicius et al. showed that it matches FP32 accuracy across a wide range of networks with three techniques <span class="cite">[<a href="#ref26">26</a>]</span>:</p>
+<ol class="steps">
+<li><strong>FP32 master weights.</strong> The optimizer updates an FP32 copy of the weights; an FP16 copy is used in the forward and backward passes. Without it, small updates are lost: an update smaller than about 2<sup>&minus;11</sup> of the weight&rsquo;s value rounds away in FP16.</li>
+<li><strong>Loss scaling.</strong> Multiply the loss by a factor <em>S</em> before the backward pass, so small gradients move up into FP16&rsquo;s representable range, then divide the gradients by <em>S</em> before the update.</li>
+<li><strong>FP32 accumulation.</strong> Products of FP16 values are accumulated in FP32, which tensor cores support natively; reductions such as softmax and normalization statistics are computed in FP32.</li>
+</ol>
+<div class="example">
+<p class="example-title">Worked example: why loss scaling works</p>
+<p>The smallest positive FP16 value is 2<sup>&minus;24</sup> &asymp; 5.96&nbsp;&times;&nbsp;10<sup>&minus;8</sup>, and the smallest normal value is 2<sup>&minus;14</sup> &asymp; 6.1&nbsp;&times;&nbsp;10<sup>&minus;5</sup> <span class="cite">[<a href="#ref42">42</a>]</span>. A gradient of 2<sup>&minus;30</sup> becomes 0 in FP16. Scaling the loss by <em>S</em> = 2<sup>16</sup> = 65,536 scales every gradient by the same factor (the chain rule is linear in the upstream gradient), so that value becomes 2<sup>&minus;14</sup>, a normal FP16 number with full precision. Choosing a power of two makes the scaling and unscaling exact. Dynamic loss scaling raises <em>S</em> periodically and halves it whenever an overflow (Inf or NaN) appears, skipping that step <span class="cite">[<a href="#ref26">26</a>,<a href="#ref43">43</a>]</span>.</p>
+</div>
+<p>In PyTorch, <code>torch.autocast</code> selects a precision per operation: matmuls and convolutions run in the lower precision, while operations such as softmax, losses and normalization run in FP32. <code>GradScaler</code> implements dynamic loss scaling <span class="cite">[<a href="#ref43">43</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+
+model = torch.nn.TransformerEncoder(
+    torch.nn.TransformerEncoderLayer(d_model=1024, nhead=16, batch_first=<span class="kw">True</span>), num_layers=6).cuda()
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, fused=<span class="kw">True</span>)   <span class="cm"># weights stay FP32 (master copy)</span>
+scaler = torch.amp.GradScaler(<span class="str">"cuda"</span>)                               <span class="cm"># dynamic loss scaling for FP16</span>
+
+<span class="kw">for</span> step <span class="kw">in</span> range(100):
+    x = torch.randn(32, 512, 1024, device=<span class="str">"cuda"</span>)
+    <span class="kw">with</span> torch.autocast(device_type=<span class="str">"cuda"</span>, dtype=torch.float16):
+        loss = model(x).pow(2).mean()          <span class="cm"># matmuls in FP16, reductions in FP32</span>
+    scaler.scale(loss).backward()              <span class="cm"># backward on loss * S</span>
+    scaler.unscale_(opt)                       <span class="cm"># divide grads by S (needed before clipping)</span>
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(opt)                           <span class="cm"># skips the step if grads contain Inf/NaN</span>
+    scaler.update()                            <span class="cm"># adjusts S</span>
+    opt.zero_grad(set_to_none=<span class="kw">True</span>)
+
+<span class="cm"># BF16 has FP32's exponent range, so no scaler is needed</span>
+<span class="kw">with</span> torch.autocast(device_type=<span class="str">"cuda"</span>, dtype=torch.bfloat16):
+    loss = model(x).pow(2).mean()
+loss.backward()</code></pre>
+<div class="callout key"><p class="callout-title">FP16 or BF16?</p><p>BF16 has the same 8-bit exponent as FP32, so gradients rarely underflow and loss scaling is usually unnecessary. A study across vision, speech, language and recommendation models found that BF16 training reached the same accuracy as FP32 with the same hyperparameters <span class="cite">[<a href="#ref44">44</a>]</span>. FP16 has three more mantissa bits, so it is more precise for values within its range. On hardware that supports both, BF16 is the simpler default for training.</p></div>
+</section>
+
+<section id="formats">
+<h3>3.3 FP64, FP32, FP16, BF16</h3>
+<p>A binary floating-point number stores a sign bit <em>s</em>, an exponent field <em>e</em> with a bias, and a fraction (mantissa) field <em>f</em>. For normal numbers its value is (&minus;1)<sup>s</sup>&nbsp;&times;&nbsp;1.<em>f</em>&nbsp;&times;&nbsp;2<sup>e&minus;bias</sup>. An exponent field of 0 encodes zero and subnormals, (&minus;1)<sup>s</sup>&nbsp;&times;&nbsp;0.<em>f</em>&nbsp;&times;&nbsp;2<sup>1&minus;bias</sup>, and in IEEE formats the all-ones exponent encodes infinities and NaNs <span class="cite">[<a href="#ref42">42</a>]</span>. The number of exponent bits sets the <em>range</em>; the number of mantissa bits sets the <em>precision</em>.</p>
+<p class="bitlabel">FP32 (IEEE binary32)</p>
+<div class="bits"><span class="sg">S&middot;1</span><span class="ex">exponent &middot; 8 bits &middot; bias 127</span><span class="mn">mantissa &middot; 23 bits</span></div>
+<p class="bitlabel">FP16 (IEEE binary16)</p>
+<div class="bits"><span class="sg">S&middot;1</span><span class="ex">exp &middot; 5 &middot; bias 15</span><span class="mn">mantissa &middot; 10</span></div>
+<p class="bitlabel">BF16 (bfloat16): the top 16 bits of FP32</p>
+<div class="bits"><span class="sg">S&middot;1</span><span class="ex">exponent &middot; 8 bits &middot; bias 127</span><span class="mn">mant &middot; 7</span></div>
+<p class="bitlabel">FP8 E4M3 and E5M2</p>
+<div class="bits"><span class="sg">S</span><span class="ex">E&middot;4</span><span class="mn">M&middot;3</span></div>
+<div class="bits"><span class="sg">S</span><span class="ex">E&middot;5</span><span class="mn">M&middot;2</span></div>
+<table>
+<thead><tr><th>Format</th><th>Bits (S/E/M)</th><th>Bias</th><th>Largest finite</th><th>Smallest normal</th><th>Machine &epsilon; (2<sup>&minus;M</sup>)</th><th>Typical AI use</th><th>Ref.</th></tr></thead>
+<tbody>
+<tr><td>FP64</td><td>1/11/52</td><td>1023</td><td>1.80&nbsp;&times;&nbsp;10<sup>308</sup></td><td>2.23&nbsp;&times;&nbsp;10<sup>&minus;308</sup></td><td>2.2&nbsp;&times;&nbsp;10<sup>&minus;16</sup></td><td>Rare: gradient checks, scientific ML</td><td><span class="cite">[<a href="#ref42">42</a>]</span></td></tr>
+<tr><td>FP32</td><td>1/8/23</td><td>127</td><td>3.40&nbsp;&times;&nbsp;10<sup>38</sup></td><td>1.18&nbsp;&times;&nbsp;10<sup>&minus;38</sup></td><td>1.2&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td><td>Master weights, optimizer state, accumulators</td><td><span class="cite">[<a href="#ref42">42</a>]</span></td></tr>
+<tr><td>TF32</td><td>1/8/10</td><td>127</td><td>&asymp;3.40&nbsp;&times;&nbsp;10<sup>38</sup></td><td>1.18&nbsp;&times;&nbsp;10<sup>&minus;38</sup></td><td>9.8&nbsp;&times;&nbsp;10<sup>&minus;4</sup></td><td>Tensor-core math for FP32 tensors</td><td><span class="cite">[<a href="#ref5">5</a>]</span></td></tr>
+<tr><td>FP16</td><td>1/5/10</td><td>15</td><td>65,504</td><td>6.10&nbsp;&times;&nbsp;10<sup>&minus;5</sup></td><td>9.8&nbsp;&times;&nbsp;10<sup>&minus;4</sup></td><td>Training with loss scaling, inference</td><td><span class="cite">[<a href="#ref26">26</a>,<a href="#ref42">42</a>]</span></td></tr>
+<tr><td>BF16</td><td>1/8/7</td><td>127</td><td>3.39&nbsp;&times;&nbsp;10<sup>38</sup></td><td>1.18&nbsp;&times;&nbsp;10<sup>&minus;38</sup></td><td>7.8&nbsp;&times;&nbsp;10<sup>&minus;3</sup></td><td>Default training format on recent GPUs</td><td><span class="cite">[<a href="#ref44">44</a>]</span></td></tr>
+<tr><td>FP8 E4M3</td><td>1/4/3</td><td>7</td><td>448 (no Inf)</td><td>2<sup>&minus;6</sup> = 0.0156</td><td>0.125</td><td>Weights, activations</td><td><span class="cite">[<a href="#ref35">35</a>]</span></td></tr>
+<tr><td>FP8 E5M2</td><td>1/5/2</td><td>15</td><td>57,344</td><td>2<sup>&minus;14</sup> = 6.1&nbsp;&times;&nbsp;10<sup>&minus;5</sup></td><td>0.25</td><td>Gradients</td><td><span class="cite">[<a href="#ref35">35</a>]</span></td></tr>
+<tr><td>FP4 E2M1</td><td>1/2/1</td><td>1</td><td>6</td><td>1</td><td>0.5</td><td>Block-scaled weights (MXFP4, NVFP4)</td><td><span class="cite">[<a href="#ref45">45</a>]</span></td></tr>
+</tbody></table>
+<p>TF32 is not a storage format: tensors stay in FP32 in memory, and the tensor cores round the inputs to a 10-bit mantissa internally <span class="cite">[<a href="#ref5">5</a>]</span>. BF16 was designed to be trivial to convert from FP32: it is the upper half of an FP32 word, rounded <span class="cite">[<a href="#ref44">44</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Worked example: 0.1 in every format</p>
+<p>0.1 = 1.6&nbsp;&times;&nbsp;2<sup>&minus;4</sup>, and 0.6 has no finite binary expansion, so every format rounds it:</p>
+<table>
+<thead><tr><th>Format</th><th>Sign | exponent | mantissa</th><th>Hex</th><th>Stored value</th><th>Relative error</th></tr></thead>
+<tbody>
+<tr><td>FP32</td><td>0 | 01111011 | 10011001100110011001101</td><td>0x3DCCCCCD</td><td>0.100000001490116&hellip;</td><td>1.5&nbsp;&times;&nbsp;10<sup>&minus;8</sup></td></tr>
+<tr><td>BF16</td><td>0 | 01111011 | 1001101</td><td>0x3DCD</td><td>0.10009765625</td><td>9.8&nbsp;&times;&nbsp;10<sup>&minus;4</sup></td></tr>
+<tr><td>FP16</td><td>0 | 01011 | 1001100110</td><td>0x2E66</td><td>0.0999755859375</td><td>2.4&nbsp;&times;&nbsp;10<sup>&minus;4</sup></td></tr>
+<tr><td>FP8 E4M3</td><td>0 | 0011 | 101</td><td>0x1D</td><td>0.1015625</td><td>1.6&nbsp;&times;&nbsp;10<sup>&minus;2</sup></td></tr>
+<tr><td>FP8 E5M2</td><td>0 | 01011 | 10</td><td>0x2E</td><td>0.09375</td><td>6.3&nbsp;&times;&nbsp;10<sup>&minus;2</sup></td></tr>
+<tr><td>FP4 E2M1</td><td>0 | 00 | 0</td><td>0x0</td><td>0 (underflow)</td><td>100%</td></tr>
+</tbody></table>
+<p>The FP16 exponent field is &minus;4 + 15 = 11 = 01011<sub>2</sub>, and the mantissa is round(0.6&nbsp;&times;&nbsp;2<sup>10</sup>) = 614 = 1001100110<sub>2</sub>. The FP4 row shows why 4-bit formats are always used with a per-block scale factor: without one, 0.1 is below the smallest positive value, 0.5 (<a href="#fp8">&sect;3.4</a>) <span class="cite">[<a href="#ref45">45</a>]</span>.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> math, struct
+
+<span class="kw">def</span> encode_minifloat(x, ebits, mbits, bias, max_finite):
+    <span class="str">"""Round x to the nearest value of a sign/exponent/mantissa format (ties to even).
+    Saturates to +/-max_finite (as FP8 conversions usually do). Returns (bits, value)."""</span>
+    sign = 1 <span class="kw">if</span> math.copysign(1.0, x) &lt; 0 <span class="kw">else</span> 0
+    a = min(abs(x), max_finite)
+    <span class="kw">if</span> a == 0:
+        <span class="kw">return</span> sign &lt;&lt; (ebits + mbits), 0.0
+    e = max(math.floor(math.log2(a)), 1 - bias)        <span class="cm"># clamp to the subnormal exponent</span>
+    step = 2.0 ** (e - mbits)                           <span class="cm"># spacing of values in this binade</span>
+    q = a / step
+    r = math.floor(q)
+    <span class="kw">if</span> q - r &gt; 0.5 <span class="kw">or</span> (q - r == 0.5 <span class="kw">and</span> r % 2 == 1):
+        r += 1                                          <span class="cm"># round to nearest, ties to even</span>
+    <span class="kw">if</span> r == 2 ** (mbits + 1):                           <span class="cm"># rounding carried into next binade</span>
+        r //= 2; e += 1
+    value = min(r * step, max_finite)
+    <span class="kw">if</span> value == max_finite:                              <span class="cm"># re-derive fields for the clamped value</span>
+        e = math.floor(math.log2(value)); r = round(value / 2.0 ** (e - mbits))
+    <span class="kw">if</span> r &lt; 2 ** mbits:                                   <span class="cm"># subnormal: exponent field 0</span>
+        exp_field, man = 0, r
+    <span class="kw">else</span>:
+        exp_field, man = e + bias, r - 2 ** mbits
+    bits = (sign &lt;&lt; (ebits + mbits)) | (exp_field &lt;&lt; mbits) | man
+    <span class="kw">return</span> bits, (-value <span class="kw">if</span> sign <span class="kw">else</span> value)
+
+<span class="kw">def</span> fp32_bits(x):
+    <span class="kw">return</span> struct.unpack(<span class="str">"&lt;I"</span>, struct.pack(<span class="str">"&lt;f"</span>, x))[0]
+
+<span class="kw">def</span> bf16_bits(x):
+    u = fp32_bits(x)
+    <span class="kw">return</span> (u + 0x7FFF + ((u &gt;&gt; 16) &amp; 1)) &gt;&gt; 16          <span class="cm"># round-to-nearest-even on the top 16 bits</span>
+
+<span class="kw">def</span> bf16_value(b):
+    <span class="kw">return</span> struct.unpack(<span class="str">"&lt;f"</span>, struct.pack(<span class="str">"&lt;I"</span>, b &lt;&lt; 16))[0]
+
+x = 0.1
+print(f<span class="str">"FP32     0x{fp32_bits(x):08X}"</span>)
+print(f<span class="str">"BF16     0x{bf16_bits(x):04X} = {bf16_value(bf16_bits(x))!r}"</span>)
+<span class="kw">for</span> name, eb, mb, bias, mx <span class="kw">in</span> [(<span class="str">"FP16"</span>, 5, 10, 15, 65504.0),
+                               (<span class="str">"E4M3"</span>, 4, 3, 7, 448.0),
+                               (<span class="str">"E5M2"</span>, 5, 2, 15, 57344.0),
+                               (<span class="str">"E2M1"</span>, 2, 1, 1, 6.0)]:
+    bits, val = encode_minifloat(x, eb, mb, bias, mx)
+    print(f<span class="str">"{name:8} 0x{bits:0{(1 + eb + mb + 3) // 4}X} = {val!r}"</span>)
+<span class="cm"># FP32 0x3DCCCCCD, BF16 0x3DCD = 0.10009765625, FP16 0x2E66 = 0.0999755859375,</span>
+<span class="cm"># E4M3 0x1D = 0.1015625, E5M2 0x2E = 0.09375, E2M1 0x0 = 0.0</span></code></pre>
+<p>The encoder is a teaching model. It does not produce Inf or NaN, which a real E5M2 or FP16 conversion would for overflow, and the BF16 helper does not special-case NaN inputs. It was checked against NumPy&rsquo;s FP16 conversion for a range of values.</p>
+</section>
+
+<section id="fp8">
+<h3>3.4 FP8 and lower-precision computation</h3>
+<p>Micikevicius et al. proposed two 8-bit formats for deep learning: <strong>E4M3</strong>, for weights and activations, and <strong>E5M2</strong>, for gradients, which need more range. E5M2 follows IEEE conventions. E4M3 gives up infinities and keeps a single NaN mantissa pattern so that it can represent values up to 448 rather than 240 <span class="cite">[<a href="#ref35">35</a>]</span>. With per-tensor scaling, FP8 training matched 16-bit baselines on a range of image and language models, including transformers of up to 175&nbsp;B parameters <span class="cite">[<a href="#ref35">35</a>]</span>.</p>
+<p>Because FP8 has so little range, every tensor needs a <strong>scale factor</strong> that maps its values onto the representable interval. NVIDIA&rsquo;s Transformer Engine library, the software side of the Hopper feature of the same name, keeps a history of each tensor&rsquo;s maximum absolute value (<em>amax</em>) and derives the scale from it (&ldquo;delayed scaling&rdquo;), so that no extra pass over the data is needed before each FP8 GEMM <span class="cite">[<a href="#ref39">39</a>,<a href="#ref46">46</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">import</span> transformer_engine.pytorch <span class="kw">as</span> te
+<span class="kw">from</span> transformer_engine.common.recipe <span class="kw">import</span> DelayedScaling, Format
+
+<span class="cm"># HYBRID = E4M3 in the forward pass, E5M2 for gradients in the backward pass</span>
+recipe = DelayedScaling(fp8_format=Format.HYBRID, amax_history_len=16, amax_compute_algo=<span class="str">"max"</span>)
+
+layer = te.Linear(4096, 4096, bias=<span class="kw">True</span>, params_dtype=torch.bfloat16).cuda()
+x = torch.randn(2048, 4096, device=<span class="str">"cuda"</span>, dtype=torch.bfloat16, requires_grad=<span class="kw">True</span>)
+
+<span class="kw">with</span> te.fp8_autocast(enabled=<span class="kw">True</span>, fp8_recipe=recipe):
+    y = layer(x)              <span class="cm"># GEMM runs on FP8 tensor cores (Hopper or newer)</span>
+y.float().pow(2).mean().backward()</code></pre>
+<p><strong>Below 8 bits</strong>, one scale per tensor is no longer enough: a single outlier would push every other value into underflow. <strong>Microscaling</strong> (MX) formats, standardized by the Open Compute Project, attach a shared 8-bit power-of-two scale (E8M0) to each block of 32 elements. The specification defines MXFP8, MXFP6, MXFP4 and MXINT8 <span class="cite">[<a href="#ref45">45</a>]</span>. Rouhani et al. report that MX formats support inference and even training at sub-8-bit precision with small accuracy loss <span class="cite">[<a href="#ref47">47</a>]</span>. Blackwell GPUs add FP4 and FP6 tensor-core support <span class="cite">[<a href="#ref40">40</a>]</span>, and NVIDIA&rsquo;s NVFP4 variant uses smaller 16-element blocks with an FP8 E4M3 scale, plus a second per-tensor FP32 scale <span class="cite">[<a href="#ref48">48</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Worked example: bits per weight with block scaling</p>
+<p>MXFP4 stores 4 bits per element plus one 8-bit scale per 32 elements: 4 + 8/32 = <strong>4.25 bits</strong> per weight <span class="cite">[<a href="#ref45">45</a>]</span>. NVFP4 stores 4 bits plus an 8-bit scale per 16 elements: 4 + 8/16 = <strong>4.5 bits</strong>, ignoring the single per-tensor scale <span class="cite">[<a href="#ref48">48</a>]</span>. For 7&nbsp;billion weights, that is 3.72&nbsp;GB and 3.94&nbsp;GB respectively, against 14&nbsp;GB in BF16. At the A100&rsquo;s bandwidth the batch-1 decoding ceiling from <a href="#train-infer">&sect;2.10</a> would rise from about 111 to roughly 400 tokens/s, if the kernels can dequantize as fast as they read.</p>
+</div>
+</section>
+
+<section id="quant">
+<h3>3.5 Quantization</h3>
+<p><strong>Quantization</strong> maps real values onto a small set of integers (or low-bit floats). Jacob et al. defined the affine scheme that most integer inference uses <span class="cite">[<a href="#ref36">36</a>]</span>:</p>
+<p class="formula">r = S &middot; (q &minus; Z) &nbsp;&nbsp;&nbsp; q = clamp(round(r / S) + Z, q<sub>min</sub>, q<sub>max</sub>)</p>
+<p>where <em>S</em> is a real scale and <em>Z</em> an integer zero point chosen so that real 0 is exactly representable. A product of two quantized matrices can be computed with integer multiplies and 32-bit integer accumulation, then rescaled once at the end <span class="cite">[<a href="#ref36">36</a>]</span>. The main design choices are <span class="cite">[<a href="#ref49">49</a>]</span>:</p>
+<ul>
+<li><strong>Symmetric</strong> (<em>Z</em> = 0) or <strong>asymmetric</strong> ranges. Symmetric weights make the integer GEMM cheaper; asymmetric activations suit one-sided ranges such as ReLU outputs.</li>
+<li><strong>Granularity</strong>: one scale per tensor, per output channel, or per group of, say, 128 weights. Finer granularity costs a little storage and gains accuracy.</li>
+<li><strong>Post-training quantization</strong> (PTQ), which calibrates scales on sample data, or <strong>quantization-aware training</strong> (QAT), which simulates quantization during training so the network learns to tolerate it.</li>
+</ul>
+<div class="example">
+<p class="example-title">Worked example: quantizing to UINT8</p>
+<p>A tensor has range [&minus;1.0, 3.0]. For UINT8 (0&ndash;255), <em>S</em> = 4.0/255 &asymp; 0.015686 and <em>Z</em> = round(1.0/<em>S</em>) = round(63.75) = 64. The value 1.5 quantizes to round(1.5/<em>S</em>) + 64 = round(95.625) + 64 = 96 + 64 = <strong>160</strong>, and dequantizes to (160 &minus; 64)&nbsp;&times;&nbsp;<em>S</em> &asymp; <strong>1.5059</strong>. The error, 0.0059, is under half a step (<em>S</em>/2 &asymp; 0.0078), as rounding guarantees <span class="cite">[<a href="#ref36">36</a>]</span>.</p>
+</div>
+<p>Large language models brought new problems and methods:</p>
+<ul>
+<li><strong>Outliers.</strong> Dettmers et al. found that transformers at around 6.7&nbsp;B parameters and above develop a few activation feature dimensions with very large magnitudes. LLM.int8() handles them by computing those dimensions in FP16 and the rest in INT8 with vector-wise scales <span class="cite">[<a href="#ref50">50</a>]</span>.</li>
+<li><strong>Weight-only quantization.</strong> GPTQ uses approximate second-order information to quantize weights to 3 or 4 bits one column at a time, compensating each rounding error in the remaining weights. It quantized 175&nbsp;B-parameter models in about four GPU hours with little accuracy loss <span class="cite">[<a href="#ref37">37</a>]</span>. AWQ protects the roughly 1% of weights that matter most, identified from activation magnitudes, by scaling them before quantization <span class="cite">[<a href="#ref51">51</a>]</span>.</li>
+<li><strong>Weight and activation quantization.</strong> SmoothQuant migrates quantization difficulty from activations to weights with a mathematically equivalent per-channel scaling, enabling INT8 for both <span class="cite">[<a href="#ref52">52</a>]</span>.</li>
+</ul>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">def</span> quantize_per_channel_int8(w):
+    <span class="str">"""Symmetric per-output-channel INT8: w ~ scale[:, None] * q"""</span>
+    scale = w.abs().amax(dim=1).clamp(min=1e-8) / 127.0
+    q = torch.clamp(torch.round(w / scale[:, <span class="kw">None</span>]), -127, 127).to(torch.int8)
+    <span class="kw">return</span> q, scale
+
+<span class="kw">def</span> quantize_groupwise_int4(w, group=128):
+    <span class="str">"""Symmetric INT4 with one scale per group of `group` input weights (stored in int8 here)."""</span>
+    out_f, in_f = w.shape
+    wg = w.view(out_f, in_f // group, group)
+    scale = wg.abs().amax(dim=2, keepdim=<span class="kw">True</span>).clamp(min=1e-8) / 7.0
+    q = torch.clamp(torch.round(wg / scale), -8, 7).to(torch.int8)
+    <span class="kw">return</span> q, scale
+
+w = torch.randn(4096, 4096, device=<span class="str">"cuda"</span>) * 0.02
+x = torch.randn(16, 4096, device=<span class="str">"cuda"</span>)
+
+q8, s8 = quantize_per_channel_int8(w)
+y8 = (x @ q8.float().T) * s8                     <span class="cm"># dequantize after the GEMM (one multiply per output)</span>
+q4, s4 = quantize_groupwise_int4(w)
+w4 = (q4.float() * s4).view_as(w)                <span class="cm"># weight-only: dequantize, then GEMM</span>
+y_ref = x @ w.T
+<span class="kw">for</span> name, y <span class="kw">in</span> [(<span class="str">"int8/channel"</span>, y8), (<span class="str">"int4/group128"</span>, x @ w4.T)]:
+    print(name, f<span class="str">"relative error {(y - y_ref).norm() / y_ref.norm():.4f}"</span>)</code></pre>
+<p>This listing simulates quantization in floating point to show the arithmetic. Real speedups come from kernels that read packed low-bit weights and either run integer or FP8 tensor-core GEMMs or dequantize in registers just before the multiply. TensorRT, vLLM and llama.cpp all ship such kernels (<a href="#frameworks">&sect;4</a>).</p>
+</section>
+
+<section id="mea">
+<h3>3.6 Memory-efficient attention</h3>
+<p>Because the online softmax can be computed incrementally, attention never needs the full <em>n</em>&times;<em>n</em> score matrix. Rabe and Staats showed that processing keys and values in chunks gives an attention algorithm with O(1) memory in sequence length and self-attention with O(log <em>n</em>) memory, and they gave a practical accelerator implementation that needs O(&radic;<em>n</em>) memory. At sequence length 16,384 it reduced memory by 59&times; for inference and 32&times; for differentiation, with the backward pass handled by checkpointing each chunk <span class="cite">[<a href="#ref53">53</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">def</span> chunked_attention(q, k, v, chunk=1024):
+    <span class="str">"""Exact softmax(q k^T / sqrt(d)) v, holding only an (n x chunk) score block at a time."""</span>
+    scale = q.size(-1) ** -0.5
+    m = torch.full(q.shape[:-1], float(<span class="str">"-inf"</span>), device=q.device)   <span class="cm"># running row max</span>
+    l = torch.zeros(q.shape[:-1], device=q.device)                  <span class="cm"># running normalizer</span>
+    acc = torch.zeros(q.shape, device=q.device, dtype=torch.float32)
+    <span class="kw">for</span> j <span class="kw">in</span> range(0, k.size(-2), chunk):
+        kj, vj = k[..., j:j + chunk, :], v[..., j:j + chunk, :]
+        s = (q @ kj.transpose(-2, -1)).float() * scale              <span class="cm"># (B, H, n, chunk)</span>
+        m_new = torch.maximum(m, s.amax(dim=-1))
+        p = torch.exp(s - m_new[..., <span class="kw">None</span>])
+        corr = torch.exp(m - m_new)                                  <span class="cm"># rescale earlier partial sums</span>
+        l = l * corr + p.sum(dim=-1)
+        acc = acc * corr[..., <span class="kw">None</span>] + p @ vj.float()
+        m = m_new
+    <span class="kw">return</span> (acc / l[..., <span class="kw">None</span>]).to(q.dtype)
+
+q, k, v = (torch.randn(2, 8, 8192, 64, device=<span class="str">"cuda"</span>, dtype=torch.float16) <span class="kw">for</span> _ <span class="kw">in</span> range(3))
+ref = torch.nn.functional.scaled_dot_product_attention(q, k, v)
+print((chunked_attention(q, k, v) - ref).abs().max())</code></pre>
+<p>Chunking in PyTorch saves memory but still launches several kernels per chunk and round-trips each block through DRAM. Fusing the whole loop into one kernel, so that blocks stay in on-chip SRAM, is what FlashAttention does (<a href="#flash">&sect;3.10</a>).</p>
+</section>
+
+<section id="ckpt">
+<h3>3.7 Gradient checkpointing</h3>
+<p>Activations saved for the backward pass usually dominate training memory. <strong>Gradient checkpointing</strong> (also called activation recomputation or rematerialization) saves only some of them, at &ldquo;checkpoints&rdquo;, and recomputes the rest during the backward pass. Chen et al. showed that checkpointing every &radic;<em>n</em> layers of an <em>n</em>-layer network reduces activation memory to O(&radic;<em>n</em>), for the cost of roughly one extra forward pass <span class="cite">[<a href="#ref54">54</a>]</span>. The idea comes from checkpointing schemes in the automatic differentiation literature <span class="cite">[<a href="#ref28">28</a>]</span>.</p>
+<p>For transformers, Korthikanti et al. derived the activation memory of one layer without parallelism, in bytes with 16-bit activations, as</p>
+<p class="formula">memory per layer = s &middot; b &middot; h &middot; (34 + 5 &middot; a &middot; s / h)</p>
+<p>for sequence length <em>s</em>, micro-batch <em>b</em>, hidden size <em>h</em> and <em>a</em> attention heads. The second term is the attention score, softmax and dropout tensors. Their <em>selective</em> recomputation recomputes only that part, which takes much memory but few FLOPs, and together with sequence parallelism reduced activation memory by about 5&times; while cutting the overhead of recomputation by over 90% compared with recomputing everything <span class="cite">[<a href="#ref34">34</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Worked example: activations of a GPT-3-sized layer</p>
+<p>With <em>s</em> = 2,048, <em>b</em> = 1, <em>h</em> = 12,288 and <em>a</em> = 96: <em>sbh</em> = 25.2&nbsp;M and 5<em>as</em>/<em>h</em> = 80, so one layer stores 25.2&nbsp;M&nbsp;&times;&nbsp;(34 + 80) = <strong>2.87&nbsp;GB</strong>. Across 96 layers that is <strong>275&nbsp;GB</strong> per sequence, more than three 80 GB GPUs hold <span class="cite">[<a href="#ref34">34</a>]</span>.</p>
+<ul>
+<li>Dropping the attention term (selective recomputation, or FlashAttention, which never stores it): 25.2&nbsp;M&nbsp;&times;&nbsp;34 = 0.86&nbsp;GB per layer, 82&nbsp;GB in total.</li>
+<li>Full checkpointing, keeping only each layer&rsquo;s 16-bit input (2<em>sbh</em> bytes): 50&nbsp;MB per layer, 4.8&nbsp;GB in total, plus one layer&rsquo;s worth of live activations during recomputation, for roughly a third more compute (one extra forward pass on top of forward plus backward).</li>
+</ul>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">from</span> torch.utils.checkpoint <span class="kw">import</span> checkpoint
+
+<span class="kw">class</span> Block(torch.nn.Module):
+    <span class="kw">def</span> __init__(self, d):
+        super().__init__()
+        self.ln = torch.nn.LayerNorm(d)
+        self.ff = torch.nn.Sequential(torch.nn.Linear(d, 4 * d), torch.nn.GELU(), torch.nn.Linear(4 * d, d))
+    <span class="kw">def</span> forward(self, x):
+        <span class="kw">return</span> x + self.ff(self.ln(x))
+
+<span class="kw">class</span> Net(torch.nn.Module):
+    <span class="kw">def</span> __init__(self, d=2048, layers=24, ckpt=<span class="kw">True</span>):
+        super().__init__()
+        self.blocks = torch.nn.ModuleList(Block(d) <span class="kw">for</span> _ <span class="kw">in</span> range(layers))
+        self.ckpt = ckpt
+    <span class="kw">def</span> forward(self, x):
+        <span class="kw">for</span> blk <span class="kw">in</span> self.blocks:
+            <span class="cm"># store only the block input; recompute its internals during backward</span>
+            x = checkpoint(blk, x, use_reentrant=<span class="kw">False</span>) <span class="kw">if</span> self.ckpt <span class="kw">else</span> blk(x)
+        <span class="kw">return</span> x
+
+<span class="kw">for</span> ckpt <span class="kw">in</span> (<span class="kw">False</span>, <span class="kw">True</span>):
+    torch.cuda.reset_peak_memory_stats()
+    net = Net(ckpt=ckpt).cuda()
+    x = torch.randn(8, 2048, 2048, device=<span class="str">"cuda"</span>, requires_grad=<span class="kw">True</span>)
+    net(x).sum().backward()
+    print(f<span class="str">"checkpointing={ckpt}: peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB"</span>)</code></pre>
+<p>PyTorch recommends the non-reentrant implementation (<code>use_reentrant=False</code>) <span class="cite">[<a href="#ref55">55</a>]</span>. JAX offers the same transformation as <code>jax.checkpoint</code> (also known as <code>jax.remat</code>) <span class="cite">[<a href="#ref30">30</a>]</span>.</p>
+</section>
+
+<section id="fusion">
+<h3>3.8 Kernel fusion</h3>
+<p>Fusion combines several operations into one kernel so that intermediate results stay in registers or shared memory instead of going through DRAM. Part 8 covers the mechanics. In AI workloads it matters especially because the operations between GEMMs (bias adds, activations, dropout, residual adds, normalizations, softmax) are all memory-bound (<a href="#tensors">&sect;2.1</a>). Common fusions are:</p>
+<ul>
+<li><strong>GEMM epilogues</strong>: bias, activation and scaling applied to the GEMM output tile before it is written. cuBLASLt exposes epilogues such as bias plus ReLU or GELU <span class="cite">[<a href="#ref9">9</a>]</span>.</li>
+<li><strong>Normalization and softmax kernels</strong> that read a row once and write it once.</li>
+<li><strong>Attention</strong>: the whole softmax(<em>QK</em><sup>T</sup>)<em>V</em> chain, which is FlashAttention (<a href="#flash">&sect;3.10</a>) <span class="cite">[<a href="#ref15">15</a>]</span>.</li>
+</ul>
+<div class="example">
+<p class="example-title">Worked example: bytes saved by fusing bias + GELU</p>
+<p>For an FP16 activation tensor of <em>n</em> elements, unfused &ldquo;add bias&rdquo; reads 2<em>n</em> bytes and writes 2<em>n</em>, then GELU reads 2<em>n</em> and writes 2<em>n</em>: 8<em>n</em> bytes. The fused kernel reads 2<em>n</em> and writes 2<em>n</em>: 4<em>n</em> bytes, a 2&times; reduction for a memory-bound operation. Fusing the same steps into the preceding GEMM&rsquo;s epilogue removes even those 4<em>n</em> bytes of extra traffic, because the GEMM must write its output anyway.</p>
+</div>
+<p>Writing such kernels by hand for every combination is impractical, so frameworks generate them. <strong>Triton</strong> is a Python-embedded language and compiler for tiled GPU kernels, in which you write a program for one block of data and the compiler handles memory coalescing, shared-memory use and scheduling within it <span class="cite">[<a href="#ref56">56</a>,<a href="#ref57">57</a>]</span>. PyTorch 2&rsquo;s <code>torch.compile</code> captures graphs with TorchDynamo and generates fused Triton kernels with TorchInductor; Ansel et al. report geometric-mean speedups of 2.27&times; for inference and 1.41&times; for training on an A100 across more than 180 models <span class="cite">[<a href="#ref31">31</a>]</span>. XLA does the same for TensorFlow and JAX <span class="cite">[<a href="#ref32">32</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Listing: a fused row softmax in Triton</p>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">import</span> triton
+<span class="kw">import</span> triton.language <span class="kw">as</span> tl
+
+@triton.jit
+<span class="kw">def</span> softmax_kernel(x_ptr, y_ptr, x_row_stride, y_row_stride, n_cols, BLOCK: tl.constexpr):
+    row = tl.program_id(0)                               <span class="cm"># one program instance per row</span>
+    cols = tl.arange(0, BLOCK)
+    mask = cols &lt; n_cols
+    x = tl.load(x_ptr + row * x_row_stride + cols, mask=mask, other=-float(<span class="str">"inf"</span>))
+    x = x.to(tl.float32)
+    x = x - tl.max(x, axis=0)                            <span class="cm"># numerically safe</span>
+    num = tl.exp(x)
+    y = num / tl.sum(num, axis=0)
+    tl.store(y_ptr + row * y_row_stride + cols, y.to(y_ptr.dtype.element_ty), mask=mask)
+
+<span class="kw">def</span> softmax(x):
+    n_rows, n_cols = x.shape
+    y = torch.empty_like(x)
+    BLOCK = triton.next_power_of_2(n_cols)               <span class="cm"># whole row in one block (rows up to ~64K)</span>
+    num_warps = 4 <span class="kw">if</span> BLOCK &lt;= 2048 <span class="kw">else</span> 8 <span class="kw">if</span> BLOCK &lt;= 8192 <span class="kw">else</span> 16
+    softmax_kernel[(n_rows,)](x, y, x.stride(0), y.stride(0), n_cols,
+                              BLOCK=BLOCK, num_warps=num_warps)
+    <span class="kw">return</span> y
+
+x = torch.randn(4096, 3000, device=<span class="str">"cuda"</span>, dtype=torch.float16)
+print(torch.allclose(softmax(x), torch.softmax(x.float(), dim=1).half(), atol=1e-3))</code></pre>
+<p>The kernel reads each row once and writes it once, the minimum possible traffic. The Triton tutorials develop this example further, including benchmarks against the framework&rsquo;s softmax <span class="cite">[<a href="#ref57">57</a>]</span>. Triton also targets AMD GPUs, so the same source runs on ROCm builds of PyTorch <span class="cite">[<a href="#ref57">57</a>]</span>.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">def</span> gelu_bias_residual(x, b, r):
+    <span class="kw">return</span> torch.nn.functional.gelu(x + b) + r       <span class="cm"># three memory-bound ops in eager mode</span>
+
+fused = torch.compile(gelu_bias_residual)            <span class="cm"># Inductor emits one fused Triton kernel</span>
+x = torch.randn(8192, 8192, device=<span class="str">"cuda"</span>, dtype=torch.bfloat16)
+b = torch.randn(8192, device=<span class="str">"cuda"</span>, dtype=torch.bfloat16)
+r = torch.randn_like(x)
+torch.testing.assert_close(fused(x, b, r), gelu_bias_residual(x, b, r))
+<span class="cm"># TORCH_LOGS=output_code python script.py prints the generated Triton source</span></code></pre>
+</section>
+
+<section id="fusedopt">
+<h3>3.9 Fused optimizers</h3>
+<p>Adam keeps two moving averages per parameter, the first moment <em>m</em> and second moment <em>v</em> <span class="cite">[<a href="#ref58">58</a>]</span>, and AdamW decouples weight decay from the gradient update <span class="cite">[<a href="#ref59">59</a>]</span>. One AdamW step per parameter is:</p>
+<p class="formula">p &larr; p(1 &minus; &eta;&lambda;); &nbsp; m &larr; &beta;<sub>1</sub>m + (1&minus;&beta;<sub>1</sub>)g; &nbsp; v &larr; &beta;<sub>2</sub>v + (1&minus;&beta;<sub>2</sub>)g<sup>2</sup>; &nbsp; p &larr; p &minus; &eta;&middot;m&#770; / (&radic;v&#770; + &epsilon;)</p>
+<p>where m&#770; and v&#770; are the bias-corrected moments. Written naively, as a Python loop over parameter tensors, each step launches roughly a dozen small elementwise kernels per tensor, and a large model has hundreds or thousands of parameter tensors. The step becomes dominated by launch overhead and repeated DRAM passes. PyTorch&rsquo;s optimizers therefore offer a <em>foreach</em> implementation that processes lists of tensors in multi-tensor kernels, and a <em>fused</em> implementation that performs the whole update in a single kernel per group of tensors <span class="cite">[<a href="#ref60">60</a>]</span>. NVIDIA&rsquo;s Apex library provided earlier fused optimizers such as <code>FusedAdam</code> <span class="cite">[<a href="#ref61">61</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Listing: a fused AdamW step in Triton</p>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">import</span> triton
+<span class="kw">import</span> triton.language <span class="kw">as</span> tl
+
+@triton.jit
+<span class="kw">def</span> adamw_kernel(p_ptr, g_ptr, m_ptr, v_ptr, n, lr, beta1, beta2, eps, wd, bc1, bc2,
+                 BLOCK: tl.constexpr):
+    offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    mask = offs &lt; n
+    p = tl.load(p_ptr + offs, mask=mask)                     <span class="cm"># FP32 master weights</span>
+    g = tl.load(g_ptr + offs, mask=mask).to(tl.float32)     <span class="cm"># grads may be BF16/FP16</span>
+    m = tl.load(m_ptr + offs, mask=mask)
+    v = tl.load(v_ptr + offs, mask=mask)
+    p = p * (1.0 - lr * wd)                                  <span class="cm"># decoupled weight decay</span>
+    m = beta1 * m + (1.0 - beta1) * g
+    v = beta2 * v + (1.0 - beta2) * g * g
+    p = p - lr * (m / bc1) / (tl.sqrt(v / bc2) + eps)
+    tl.store(p_ptr + offs, p, mask=mask)
+    tl.store(m_ptr + offs, m, mask=mask)
+    tl.store(v_ptr + offs, v, mask=mask)
+
+<span class="kw">def</span> adamw_step(p, g, m, v, step, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, wd=0.01, BLOCK=1024):
+    n = p.numel()
+    bc1, bc2 = 1 - betas[0] ** step, 1 - betas[1] ** step    <span class="cm"># bias corrections, computed on host</span>
+    adamw_kernel[(triton.cdiv(n, BLOCK),)](p, g, m, v, n, lr, betas[0], betas[1], eps, wd,
+                                           bc1, bc2, BLOCK=BLOCK)
+
+<span class="cm"># check against torch.optim.AdamW on one tensor</span>
+p = torch.randn(1 &lt;&lt; 20, device=<span class="str">"cuda"</span>); p_ref = p.clone().requires_grad_()
+m, v = torch.zeros_like(p), torch.zeros_like(p)
+opt = torch.optim.AdamW([p_ref], lr=1e-3, weight_decay=0.01)
+<span class="kw">for</span> step <span class="kw">in</span> range(1, 6):
+    g = torch.randn_like(p)
+    p_ref.grad = g.clone(); opt.step()
+    adamw_step(p, g, m, v, step)
+print(torch.allclose(p, p_ref.detach(), atol=1e-6))
+
+<span class="cm"># In practice, use the built-in fused implementation:</span>
+<span class="cm"># torch.optim.AdamW(model.parameters(), lr=1e-3, fused=True)</span></code></pre>
+<p>Each element is read once and written once per step. With FP32 parameters, gradients and moments, that is 16 bytes read and 12 bytes written, 28 bytes per parameter: about 196&nbsp;GB per step for 7&nbsp;B parameters, or 0.13&nbsp;s at A100 bandwidth if one GPU held them all. Sharding optimizer state across GPUs (<a href="#memopt">&sect;3.12</a>) divides that work.</p>
+</div>
+</section>
+
+<section id="flash">
+<h3>3.10 FlashAttention</h3>
+<p>FlashAttention computes exact attention in a single fused kernel that is designed around the memory hierarchy. Dao et al. called this being <em>IO-aware</em>: the aim is to minimize reads and writes between GPU high-bandwidth memory (HBM) and on-chip SRAM, not just FLOPs <span class="cite">[<a href="#ref15">15</a>]</span>. Three versions have appeared:</p>
+<table>
+<thead><tr><th>Version</th><th>Key ideas</th><th>Reported results</th><th>Ref.</th></tr></thead>
+<tbody>
+<tr><td>FlashAttention (2022)</td><td>Tile <em>Q</em>, <em>K</em>, <em>V</em> into SRAM-sized blocks; online softmax with rescaling; store only the softmax statistics and <strong>recompute</strong> attention in the backward pass instead of storing the <em>n</em>&times;<em>n</em> matrix</td><td>Memory linear in sequence length; 15% end-to-end speedup on BERT-large over the MLPerf 1.1 record, 3&times; on GPT-2; HBM accesses O(<em>n</em><sup>2</sup><em>d</em><sup>2</sup>/<em>M</em>) for SRAM size <em>M</em>, vs. &Theta;(<em>nd</em> + <em>n</em><sup>2</sup>) for standard attention</td><td><span class="cite">[<a href="#ref15">15</a>]</span></td></tr>
+<tr><td>FlashAttention-2 (2023)</td><td>Fewer non-matmul FLOPs; parallelize over the sequence dimension as well as batch and heads; better division of work between warps</td><td>About 2&times; faster than version 1; 50&ndash;73% of the A100&rsquo;s theoretical peak; up to 225 TFLOPS per A100 in end-to-end GPT training</td><td><span class="cite">[<a href="#ref62">62</a>]</span></td></tr>
+<tr><td>FlashAttention-3 (2024)</td><td>For Hopper: warp specialization so that producer warps issue TMA loads while consumer warps compute; overlap softmax with asynchronous WGMMA matmuls; FP8 with block quantization and incoherent processing</td><td>1.5&ndash;2.0&times; faster than version 2 on H100; up to 740 TFLOPS in FP16 (75% utilization) and close to 1.2 PFLOPS in FP8; 2.6&times; lower numerical error than a baseline FP8 attention</td><td><span class="cite">[<a href="#ref63">63</a>]</span></td></tr>
+</tbody></table>
+<p>The core loop is the online softmax of <a href="#attention">&sect;2.4</a>, extended to the output. For each query block, keep a running maximum <em>m</em>, normalizer <em>&ell;</em> and unnormalized output <em>O</em>. For each key/value block <em>j</em>:</p>
+<p class="formula">S = Q K<sub>j</sub><sup>T</sup>/&radic;d; &nbsp; m' = max(m, rowmax S); &nbsp; P = e<sup>S&minus;m'</sup>; &nbsp; &ell; &larr; e<sup>m&minus;m'</sup>&ell; + rowsum P; &nbsp; O &larr; e<sup>m&minus;m'</sup>O + P V<sub>j</sub></p>
+<p>and divide <em>O</em> by <em>&ell;</em> at the end <span class="cite">[<a href="#ref15">15</a>,<a href="#ref16">16</a>]</span>. The listing below implements this in plain CUDA. Each thread owns one query row, and the block cooperatively stages tiles of <em>K</em> and <em>V</em> in shared memory. It is meant to show the data flow. Real FlashAttention kernels compute <em>QK</em><sup>T</sup> and <em>PV</em> on tensor cores, rescale once per tile rather than once per key, and implement the backward pass.</p>
+<div class="example">
+<p class="example-title">Listing: a minimal tiled, fused attention forward kernel</p>
+<pre><code class="cuda"><span class="pp">#include</span> &lt;cmath&gt;
+<span class="pp">#include</span> &lt;cuda_runtime.h&gt;
+
+<span class="cm">// O = softmax(Q K^T * scale) V for one (batch*head) slice per blockIdx.y.</span>
+<span class="cm">// Layout: [BH][n][D], row-major, FP32. One thread per query row; BQ threads per block.</span>
+<span class="kw">template</span> &lt;<span class="kw">int</span> D, <span class="kw">int</span> BK&gt;
+<span class="kw">__global__</span> <span class="kw">void</span> flash_attn_fwd_simple(<span class="kw">const</span> <span class="kw">float</span>* <span class="kw">__restrict__</span> Q, <span class="kw">const</span> <span class="kw">float</span>* <span class="kw">__restrict__</span> K,
+                                      <span class="kw">const</span> <span class="kw">float</span>* <span class="kw">__restrict__</span> V, <span class="kw">float</span>* <span class="kw">__restrict__</span> O,
+                                      <span class="kw">int</span> n, <span class="kw">float</span> scale) {
+    <span class="kw">__shared__</span> <span class="kw">float</span> Ks[BK][D];
+    <span class="kw">__shared__</span> <span class="kw">float</span> Vs[BK][D];
+    <span class="kw">const</span> size_t base = (size_t)blockIdx.y * n * D;
+    <span class="kw">const</span> <span class="kw">int</span>  i      = blockIdx.x * blockDim.x + threadIdx.x;      <span class="cm">// query row</span>
+    <span class="kw">const</span> <span class="kw">bool</span> active = i &lt; n;                                       <span class="cm">// inactive threads still help load</span>
+
+    <span class="kw">float</span> q[D], acc[D];
+<span class="pp">    #pragma</span> unroll
+    <span class="kw">for</span> (<span class="kw">int</span> d = 0; d &lt; D; ++d) {
+        q[d]   = active ? Q[base + (size_t)i * D + d] * scale : 0.f;
+        acc[d] = 0.f;
+    }
+    <span class="kw">float</span> m = -INFINITY, l = 0.f;
+
+    <span class="kw">for</span> (<span class="kw">int</span> j0 = 0; j0 &lt; n; j0 += BK) {
+        <span class="kw">for</span> (<span class="kw">int</span> t = threadIdx.x; t &lt; BK * D; t += blockDim.x) {     <span class="cm">// cooperative, coalesced tile load</span>
+            <span class="kw">int</span> r = t / D, c = t % D, j = j0 + r;
+            Ks[r][c] = (j &lt; n) ? K[base + (size_t)j * D + c] : 0.f;
+            Vs[r][c] = (j &lt; n) ? V[base + (size_t)j * D + c] : 0.f;
+        }
+        __syncthreads();
+        <span class="kw">const</span> <span class="kw">int</span> jmax = min(BK, n - j0);
+        <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; jmax; ++r) {
+            <span class="kw">float</span> s = 0.f;
+<span class="pp">            #pragma</span> unroll
+            <span class="kw">for</span> (<span class="kw">int</span> d = 0; d &lt; D; ++d) s += q[d] * Ks[r][d];       <span class="cm">// all threads read the same address: broadcast</span>
+            <span class="kw">float</span> mn   = fmaxf(m, s);
+            <span class="kw">float</span> corr = __expf(m - mn);                              <span class="cm">// 0 on the first key (m = -inf)</span>
+            <span class="kw">float</span> p    = __expf(s - mn);
+            l = l * corr + p;
+<span class="pp">            #pragma</span> unroll
+            <span class="kw">for</span> (<span class="kw">int</span> d = 0; d &lt; D; ++d) acc[d] = acc[d] * corr + p * Vs[r][d];
+            m = mn;
+        }
+        __syncthreads();                                              <span class="cm">// before the next tile overwrites Ks/Vs</span>
+    }
+    <span class="kw">if</span> (active) {
+<span class="pp">        #pragma</span> unroll
+        <span class="kw">for</span> (<span class="kw">int</span> d = 0; d &lt; D; ++d) O[base + (size_t)i * D + d] = acc[d] / l;
+    }
+}
+
+<span class="cm">// Launch for head dimension 64: 64 queries per block, 64-key tiles (2 x 16 KB shared memory)</span>
+<span class="cm">// dim3 grid((n + 63) / 64, batch * heads);</span>
+<span class="cm">// flash_attn_fwd_simple&lt;64, 64&gt;&lt;&lt;&lt;grid, 64&gt;&gt;&gt;(dQ, dK, dV, dO, n, 1.0f / sqrtf(64.f));</span></code></pre>
+<p>Global-memory traffic is one read of <em>Q</em>, one write of <em>O</em>, and one read of <em>K</em> and <em>V</em> per query block. Nothing of size <em>n</em>&times;<em>n</em> is ever stored, and every score lives only in a register. Each thread keeps 128 floats of <code>q</code> and <code>acc</code> in registers, so the compiler may spill some to local memory; production kernels split the head dimension across threads and use tensor-core fragments instead <span class="cite">[<a href="#ref62">62</a>]</span>.</p>
+</div>
+<div class="callout hip"><p class="callout-title">HIP note</p><p>The kernel uses only registers, shared memory and <code>__syncthreads</code>, so it ports to HIP without changes beyond the runtime API calls. On AMD CDNA GPUs a wavefront has 64 lanes, so the 64-thread block above is exactly one wavefront <span class="cite">[<a href="#ref41">41</a>]</span>.</p></div>
+<p>In practice you call a library rather than writing this yourself:</p>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+<span class="kw">from</span> torch.nn.attention <span class="kw">import</span> sdpa_kernel, SDPBackend
+
+q, k, v = (torch.randn(4, 32, 4096, 128, device=<span class="str">"cuda"</span>, dtype=torch.bfloat16) <span class="kw">for</span> _ <span class="kw">in</span> range(3))
+
+<span class="kw">with</span> sdpa_kernel(SDPBackend.FLASH_ATTENTION):   <span class="cm"># error if FlashAttention cannot handle the inputs</span>
+    out = F.scaled_dot_product_attention(q, k, v, is_causal=<span class="kw">True</span>)
+
+<span class="cm"># The flash-attn package from the FlashAttention authors uses (batch, seqlen, heads, headdim)</span>
+<span class="kw">from</span> flash_attn <span class="kw">import</span> flash_attn_func
+out2 = flash_attn_func(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), causal=<span class="kw">True</span>)</code></pre>
+<p>PyTorch&rsquo;s documentation lists the conditions under which each fused backend is used, such as supported data types and head dimensions <span class="cite">[<a href="#ref21">21</a>]</span>.</p>
+</section>
+
+<section id="sparse">
+<h3>3.11 Sparse neural networks</h3>
+<p>Trained networks are highly redundant. Han et al. combined pruning, trained quantization and Huffman coding to shrink AlexNet by 35&times; and VGG-16 by 49&times; without loss of accuracy <span class="cite">[<a href="#ref64">64</a>]</span>, and the lottery ticket hypothesis proposes that dense networks contain sparse subnetworks that can be trained in isolation to similar accuracy <span class="cite">[<a href="#ref65">65</a>]</span>. Hoefler et al. survey the many pruning and sparse-training methods <span class="cite">[<a href="#ref66">66</a>]</span>.</p>
+<p>Turning sparsity into speed on a GPU is harder than removing weights. Unstructured sparsity scatters nonzeros irregularly, so a sparse kernel must read index metadata and does not map onto dense tensor-core tiles; typically it pays off only at very high sparsity. GPUs therefore favour <strong>structured</strong> patterns:</p>
+<ul>
+<li><strong>2:4 fine-grained structured sparsity</strong>, supported by tensor cores since Ampere: in every group of four consecutive weights, at most two are nonzero. The hardware stores the two values plus 2-bit indices and skips the zeros, doubling math throughput for the sparse operand <span class="cite">[<a href="#ref5">5</a>]</span>. Mishra et al. describe a recipe (train dense, prune to 2:4, retrain) that preserves accuracy across a wide range of vision and language networks <span class="cite">[<a href="#ref67">67</a>]</span>. cuSPARSELt provides the GEMM kernels <span class="cite">[<a href="#ref68">68</a>]</span>.</li>
+<li><strong>Block sparsity</strong>, in which whole tiles are zero and can be skipped by a dense kernel.</li>
+<li><strong>Conditional computation</strong>, such as mixture-of-experts layers, where a gating network sends each token to a few of many expert sub-networks. Shazeer et al. trained layers with thousands of experts this way, increasing model capacity with a much smaller increase in computation <span class="cite">[<a href="#ref69">69</a>]</span>.</li>
+</ul>
+<div class="example">
+<p class="example-title">Worked example: storage for 2:4 sparse FP16 weights</p>
+<p>A group of four FP16 weights takes 64 bits dense. In 2:4 form it keeps two 16-bit values and two 2-bit position indices: 36 bits, or <strong>56%</strong> of the dense size <span class="cite">[<a href="#ref5">5</a>]</span>. The math saving (2&times;) is larger than the memory saving (1.78&times;) because of the metadata.</p>
+</div>
+<pre><code class="py"><span class="kw">import</span> torch
+<span class="kw">from</span> torch.sparse <span class="kw">import</span> to_sparse_semi_structured
+
+<span class="kw">def</span> prune_2_4(w):
+    <span class="str">"""Keep the 2 largest-magnitude weights in every group of 4 along the input dimension."""</span>
+    out_f, in_f = w.shape
+    g = w.view(out_f, in_f // 4, 4)
+    idx = g.abs().topk(2, dim=-1).indices
+    mask = torch.zeros_like(g, dtype=torch.bool).scatter_(-1, idx, <span class="kw">True</span>)
+    <span class="kw">return</span> (g * mask).view(out_f, in_f)
+
+linear = torch.nn.Linear(10240, 3072, device=<span class="str">"cuda"</span>, dtype=torch.float16).eval()
+x = torch.randn(3072, 10240, device=<span class="str">"cuda"</span>, dtype=torch.float16)
+<span class="kw">with</span> torch.no_grad():
+    linear.weight.copy_(prune_2_4(linear.weight))      <span class="cm"># in practice: prune, then fine-tune</span>
+    y_dense = linear(x)
+    linear.weight = torch.nn.Parameter(to_sparse_semi_structured(linear.weight))
+    y_sparse = linear(x)                                <span class="cm"># runs a 2:4 sparse tensor-core GEMM</span>
+print(torch.allclose(y_dense, y_sparse, atol=1e-2, rtol=1e-2))</code></pre>
+<p>PyTorch&rsquo;s semi-structured sparsity tutorial walks through this conversion on BERT, including accuracy recovery by fine-tuning and the shape and data-type constraints of the sparse kernels <span class="cite">[<a href="#ref70">70</a>]</span>.</p>
+</section>
+
+<section id="memopt">
+<h3>3.12 GPU memory optimization</h3>
+<p>GPU memory, not compute, is usually what limits the size of the model or batch you can train. With mixed-precision Adam, each parameter costs 2 bytes for FP16 weights, 2 for FP16 gradients and 12 for the optimizer state (FP32 master weights, momentum and variance): <strong>16 bytes per parameter</strong>, before activations <span class="cite">[<a href="#ref33">33</a>]</span>. A 7&nbsp;B model therefore needs 112&nbsp;GB just for model states, more than any single A100 holds.</p>
+<p>The main tools, roughly in order of how often they are needed:</p>
+<table>
+<thead><tr><th>Technique</th><th>Saves</th><th>Costs</th><th>Ref.</th></tr></thead>
+<tbody>
+<tr><td>Mixed precision / BF16</td><td>Activations and weights in half the bytes</td><td>Little; loss scaling for FP16</td><td><span class="cite">[<a href="#ref26">26</a>]</span></td></tr>
+<tr><td>Fused attention</td><td>The <em>n</em><sup>2</sup> attention activations</td><td>None in practice (it is also faster)</td><td><span class="cite">[<a href="#ref15">15</a>]</span></td></tr>
+<tr><td>Activation checkpointing</td><td>Most activations</td><td>Up to one extra forward pass</td><td><span class="cite">[<a href="#ref34">34</a>,<a href="#ref54">54</a>]</span></td></tr>
+<tr><td>Gradient accumulation</td><td>Activations of large batches</td><td>More, smaller steps</td><td><span class="cite">[<a href="#ref25">25</a>]</span></td></tr>
+<tr><td>ZeRO / FSDP sharding</td><td>Optimizer state, gradients and parameters split across data-parallel GPUs</td><td>Extra collective communication</td><td><span class="cite">[<a href="#ref33">33</a>,<a href="#ref71">71</a>]</span></td></tr>
+<tr><td>CPU or NVMe offload</td><td>Optimizer state and parameters moved off the GPU</td><td>PCIe/NVLink transfer time</td><td><span class="cite">[<a href="#ref33">33</a>]</span></td></tr>
+<tr><td>Quantized weights (inference)</td><td>2&ndash;4&times; less weight memory</td><td>Possible accuracy loss</td><td><span class="cite">[<a href="#ref37">37</a>,<a href="#ref51">51</a>]</span></td></tr>
+<tr><td>Paged KV cache (inference)</td><td>Fragmentation and over-reservation of the KV cache</td><td>An indirection in the attention kernel</td><td><span class="cite">[<a href="#ref18">18</a>]</span></td></tr>
+</tbody></table>
+<p>ZeRO partitions optimizer state (stage 1, a 4&times; reduction in model-state memory under mixed-precision Adam), then also gradients (stage 2, 8&times;), then also parameters (stage 3, a reduction proportional to the number of data-parallel GPUs) <span class="cite">[<a href="#ref33">33</a>]</span>. PyTorch&rsquo;s Fully Sharded Data Parallel (FSDP) implements the same full-sharding idea natively <span class="cite">[<a href="#ref71">71</a>]</span>.</p>
+<div class="example">
+<p class="example-title">Worked example: fitting a 7&nbsp;B model on 8 GPUs</p>
+<p>Model states take 16&nbsp;&times;&nbsp;7&nbsp;&times;&nbsp;10<sup>9</sup> = 112&nbsp;GB. Plain data parallelism replicates them, needing 112&nbsp;GB per GPU. ZeRO stage 1 shards the 84&nbsp;GB of optimizer state: 28 + 84/8 = 38.5&nbsp;GB per GPU. Stage 2 also shards gradients: 14 + 98/8 = 26.25&nbsp;GB. Stage 3 shards everything: 112/8 = <strong>14&nbsp;GB per GPU</strong>, leaving room on a 40&nbsp;GB A100 for activations <span class="cite">[<a href="#ref33">33</a>]</span>.</p>
+</div>
+<p>Inside one process, PyTorch uses a <strong>caching allocator</strong>: freed blocks are kept for reuse instead of being returned to the driver, which avoids slow <code>cudaMalloc</code>/<code>cudaFree</code> calls. As a result <code>nvidia-smi</code> shows reserved memory, not memory in use. The allocator can be tuned with <code>PYTORCH_CUDA_ALLOC_CONF</code>; for example, <code>expandable_segments:True</code> reduces fragmentation when allocation sizes change from step to step <span class="cite">[<a href="#ref7">7</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch
+
+<span class="kw">def</span> report(tag):
+    a = torch.cuda.memory_allocated() / 2**30       <span class="cm"># tensors currently alive</span>
+    r = torch.cuda.memory_reserved() / 2**30        <span class="cm"># held by the caching allocator</span>
+    p = torch.cuda.max_memory_allocated() / 2**30   <span class="cm"># peak since last reset</span>
+    print(f<span class="str">"{tag:&gt;12}: allocated {a:5.2f} GiB  reserved {r:5.2f} GiB  peak {p:5.2f} GiB"</span>)
+
+torch.cuda.memory._record_memory_history(max_entries=100_000)   <span class="cm"># record allocations with stack traces</span>
+model = torch.nn.Sequential(*[torch.nn.Linear(4096, 4096) <span class="kw">for</span> _ <span class="kw">in</span> range(16)]).cuda()
+opt = torch.optim.AdamW(model.parameters(), fused=<span class="kw">True</span>)
+report(<span class="str">"weights"</span>)
+x = torch.randn(4096, 4096, device=<span class="str">"cuda"</span>)
+loss = model(x).sum(); report(<span class="str">"forward"</span>)        <span class="cm"># activations saved</span>
+loss.backward();       report(<span class="str">"backward"</span>)       <span class="cm"># activations freed, gradients allocated</span>
+opt.step();            report(<span class="str">"step"</span>)           <span class="cm"># optimizer state allocated on first step</span>
+torch.cuda.memory._dump_snapshot(<span class="str">"snapshot.pickle"</span>)  <span class="cm"># drag into https://pytorch.org/memory_viz</span>
+<span class="cm"># Shell: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python train.py</span></code></pre>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section id="frameworks">
+<h2>4. GPU-accelerated AI frameworks</h2>
+<p>Frameworks divide roughly into <strong>training frameworks</strong> (PyTorch, TensorFlow, JAX), which provide tensors, automatic differentiation and distributed training, and <strong>inference engines and servers</strong> (ONNX Runtime, TensorRT, Triton Inference Server, vLLM, llama.cpp), which take a trained model and run it as fast and as cheaply as possible. All of them end up calling the same kinds of GPU kernels: vendor GEMM and convolution libraries, fused attention, and generated elementwise kernels.</p>
+
+<section id="pytorch">
+<h3>4.1 PyTorch</h3>
+<p>PyTorch is an imperative, define-by-run framework: Python code runs eagerly, and every tensor operation launches its kernels immediately and asynchronously on a CUDA stream. Paszke et al. describe the design goals as usability and performance together, with a caching GPU memory allocator, asynchronous execution and a C++ core to keep Python overhead off the critical path <span class="cite">[<a href="#ref2">2</a>]</span>. PyTorch 2 added <code>torch.compile</code>, which captures graphs from ordinary Python by rewriting bytecode (TorchDynamo) and compiles them with TorchInductor into fused Triton kernels on GPUs <span class="cite">[<a href="#ref31">31</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> torch, torch.nn <span class="kw">as</span> nn, torch.nn.functional <span class="kw">as</span> F
+
+<span class="kw">class</span> TinyGPTBlock(nn.Module):
+    <span class="kw">def</span> __init__(self, d=1024, h=16):
+        super().__init__()
+        self.h = h
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.qkv, self.proj = nn.Linear(d, 3 * d), nn.Linear(d, d)
+        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+
+    <span class="kw">def</span> forward(self, x):
+        B, T, D = x.shape
+        q, k, v = self.qkv(self.ln1(x)).view(B, T, 3, self.h, D // self.h).unbind(2)
+        a = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2),
+                                           v.transpose(1, 2), is_causal=<span class="kw">True</span>)   <span class="cm"># fused attention</span>
+        x = x + self.proj(a.transpose(1, 2).reshape(B, T, D))
+        <span class="kw">return</span> x + self.mlp(self.ln2(x))
+
+model = nn.Sequential(*[TinyGPTBlock() <span class="kw">for</span> _ <span class="kw">in</span> range(8)]).cuda()
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, fused=<span class="kw">True</span>)        <span class="cm"># fused optimizer</span>
+cmodel = torch.compile(model)                                           <span class="cm"># Inductor + Triton fusion</span>
+
+<span class="kw">for</span> step <span class="kw">in</span> range(50):
+    x = torch.randn(16, 1024, 1024, device=<span class="str">"cuda"</span>)
+    <span class="kw">with</span> torch.autocast(<span class="str">"cuda"</span>, dtype=torch.bfloat16):                  <span class="cm"># BF16 mixed precision</span>
+        loss = cmodel(x).float().pow(2).mean()
+    loss.backward()
+    opt.step(); opt.zero_grad(set_to_none=<span class="kw">True</span>)
+
+<span class="cm"># For small, latency-bound inference: torch.compile(model, mode="reduce-overhead") also uses CUDA graphs</span></code></pre>
+<p>For multiple GPUs, <code>DistributedDataParallel</code> replicates the model and all-reduces gradients, and FSDP shards parameters, gradients and optimizer state (<a href="#memopt">&sect;3.12</a>) <span class="cite">[<a href="#ref71">71</a>]</span>.</p>
+<div class="callout hip"><p class="callout-title">ROCm note</p><p>The ROCm build of PyTorch maps <code>torch.cuda</code> onto HIP, so the example runs unchanged on AMD GPUs; <code>torch.compile</code> generates Triton kernels for AMD as well <span class="cite">[<a href="#ref8">8</a>,<a href="#ref57">57</a>]</span>.</p></div>
+</section>
+
+<section id="tensorflow">
+<h3>4.2 TensorFlow</h3>
+<p>TensorFlow represents computation as a dataflow graph whose operations can be placed on CPUs, GPUs and TPUs across many machines <span class="cite">[<a href="#ref1">1</a>]</span>. In TensorFlow 2, code runs eagerly by default; <code>tf.function</code> traces Python into a graph, and <code>jit_compile=True</code> asks the XLA compiler to compile that graph, fusing operations into fewer kernels <span class="cite">[<a href="#ref72">72</a>]</span>. The Keras mixed-precision API sets a global policy such as <code>"mixed_float16"</code>, under which layers compute in FP16 while keeping FP32 variables, and wraps the optimizer with loss scaling <span class="cite">[<a href="#ref73">73</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+<span class="kw">from</span> tensorflow <span class="kw">import</span> keras
+
+print(tf.config.list_physical_devices(<span class="str">"GPU"</span>))
+keras.mixed_precision.set_global_policy(<span class="str">"mixed_float16"</span>)     <span class="cm"># FP16 compute, FP32 variables</span>
+
+model = keras.Sequential([
+    keras.layers.Input((784,)),
+    keras.layers.Dense(4096, activation=<span class="str">"relu"</span>),
+    keras.layers.Dense(10),
+    keras.layers.Activation(<span class="str">"linear"</span>, dtype=<span class="str">"float32"</span>),      <span class="cm"># keep the output (and loss) in FP32</span>
+])
+opt = keras.mixed_precision.LossScaleOptimizer(keras.optimizers.Adam(1e-3))
+loss_fn = keras.losses.SparseCategoricalCrossentropy(from_logits=<span class="kw">True</span>)
+
+@tf.function(jit_compile=<span class="kw">True</span>)                               <span class="cm"># trace once, compile with XLA</span>
+<span class="kw">def</span> train_step(x, y):
+    <span class="kw">with</span> tf.GradientTape() <span class="kw">as</span> tape:                          <span class="cm"># reverse-mode autodiff</span>
+        loss = loss_fn(y, model(x, training=<span class="kw">True</span>))
+        scaled = opt.get_scaled_loss(loss)
+    grads = opt.get_unscaled_gradients(tape.gradient(scaled, model.trainable_variables))
+    opt.apply_gradients(zip(grads, model.trainable_variables))
+    <span class="kw">return</span> loss
+
+x = tf.random.normal((512, 784)); y = tf.random.uniform((512,), maxval=10, dtype=tf.int32)
+<span class="kw">for</span> _ <span class="kw">in</span> range(10):
+    print(float(train_step(x, y)))</code></pre>
+<p>The explicit loss-scaling calls follow the custom-training-loop pattern in the TensorFlow guide; with <code>model.fit</code>, Keras applies loss scaling automatically <span class="cite">[<a href="#ref73">73</a>]</span>. Method names have shifted between Keras versions, so check the guide for the version you install.</p>
+</section>
+
+<section id="jax">
+<h3>4.3 JAX</h3>
+<p>JAX traces pure Python and NumPy-style functions into an intermediate representation and provides composable transformations: <code>grad</code> for reverse-mode differentiation, <code>jit</code> for compilation with XLA, <code>vmap</code> for automatic vectorization, and sharding APIs for parallelism across devices <span class="cite">[<a href="#ref29">29</a>,<a href="#ref30">30</a>]</span>. Because functions are pure and whole programs are compiled, XLA can fuse aggressively and plan memory ahead of time <span class="cite">[<a href="#ref32">32</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> jax, jax.numpy <span class="kw">as</span> jnp
+
+<span class="kw">def</span> init(key, sizes=(784, 4096, 4096, 10)):
+    keys = jax.random.split(key, len(sizes) - 1)
+    <span class="kw">return</span> [(jax.random.normal(k, (m, n)) * m ** -0.5, jnp.zeros(n))
+            <span class="kw">for</span> k, m, n <span class="kw">in</span> zip(keys, sizes[:-1], sizes[1:])]
+
+<span class="kw">def</span> mlp(params, x):
+    <span class="kw">for</span> w, b <span class="kw">in</span> params[:-1]:
+        <span class="cm"># matmuls in BF16 on tensor cores, parameters kept in FP32</span>
+        x = jax.nn.gelu(jnp.dot(x.astype(jnp.bfloat16), w.astype(jnp.bfloat16)) + b)
+    w, b = params[-1]
+    <span class="kw">return</span> jnp.dot(x, w.astype(x.dtype)).astype(jnp.float32) + b
+
+<span class="kw">def</span> loss(params, x, y):
+    logits = jax.checkpoint(mlp)(params, x)          <span class="cm"># rematerialize activations in backward</span>
+    <span class="kw">return</span> -jnp.mean(jax.nn.log_softmax(logits)[jnp.arange(y.size), y])
+
+@jax.jit                                              <span class="cm"># whole step compiled and fused by XLA</span>
+<span class="kw">def</span> step(params, x, y, lr=1e-3):
+    l, g = jax.value_and_grad(loss)(params, x, y)
+    <span class="kw">return</span> jax.tree_util.tree_map(<span class="kw">lambda</span> p, gp: p - lr * gp, params, g), l
+
+params = init(jax.random.PRNGKey(0))
+x = jax.random.normal(jax.random.PRNGKey(1), (1024, 784))
+y = jax.random.randint(jax.random.PRNGKey(2), (1024,), 0, 10)
+<span class="kw">for</span> _ <span class="kw">in</span> range(5):
+    params, l = step(params, x, y)
+print(jax.devices(), l)
+
+per_example_grads = jax.vmap(jax.grad(loss), in_axes=(<span class="kw">None</span>, 0, 0))   <span class="cm"># vmap: no Python loop</span>
+g = per_example_grads(params, x[:8, <span class="kw">None</span>], y[:8, <span class="kw">None</span>])</code></pre>
+</section>
+
+<section id="ort">
+<h3>4.4 ONNX Runtime</h3>
+<p>ONNX (Open Neural Network Exchange) is an open format for machine learning models: a graph of standard operators with typed tensors, so that a model trained in one framework can run in another runtime <span class="cite">[<a href="#ref74">74</a>]</span>. ONNX Runtime executes ONNX models, applies graph optimizations, and delegates subgraphs to hardware-specific <strong>execution providers</strong>. On GPUs these include the CUDA execution provider and the TensorRT execution provider, with others for AMD, DirectML and more <span class="cite">[<a href="#ref75">75</a>]</span>. When the TensorRT provider is used, ONNX Runtime hands supported subgraphs to TensorRT and runs the rest with the CUDA provider or CPU <span class="cite">[<a href="#ref76">76</a>]</span>.</p>
+<pre><code class="py"><span class="kw">import</span> numpy <span class="kw">as</span> np, torch, onnxruntime <span class="kw">as</span> ort
+
+model = torch.nn.Sequential(torch.nn.Linear(512, 2048), torch.nn.GELU(), torch.nn.Linear(2048, 10)).eval()
+dummy = torch.randn(1, 512)
+torch.onnx.export(model, (dummy,), <span class="str">"mlp.onnx"</span>, input_names=[<span class="str">"x"</span>], output_names=[<span class="str">"y"</span>],
+                  dynamic_axes={<span class="str">"x"</span>: {0: <span class="str">"batch"</span>}, <span class="str">"y"</span>: {0: <span class="str">"batch"</span>}})     <span class="cm"># variable batch size</span>
+
+providers = [
+    (<span class="str">"TensorrtExecutionProvider"</span>, {<span class="str">"trt_fp16_enable"</span>: <span class="kw">True</span>, <span class="str">"trt_engine_cache_enable"</span>: <span class="kw">True</span>,
+                                   <span class="str">"trt_engine_cache_path"</span>: <span class="str">"./trt_cache"</span>}),
+    (<span class="str">"CUDAExecutionProvider"</span>, {<span class="str">"device_id"</span>: 0}),
+    <span class="str">"CPUExecutionProvider"</span>,                                <span class="cm"># fallback for unsupported nodes</span>
+]
+opts = ort.SessionOptions()
+opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+sess = ort.InferenceSession(<span class="str">"mlp.onnx"</span>, sess_options=opts, providers=providers)
+print(sess.get_providers())                                <span class="cm"># which providers were actually loaded</span>
+
+x = np.random.randn(64, 512).astype(np.float32)
+(y,) = sess.run(<span class="kw">None</span>, {<span class="str">"x"</span>: x})
+print(y.shape)</code></pre>
+<p>Provider order sets priority. Building a TensorRT engine can take a while on the first run, which is why the engine cache option exists <span class="cite">[<a href="#ref76">76</a>]</span>.</p>
+</section>
+
+<section id="trt">
+<h3>4.5 TensorRT</h3>
+<p>TensorRT is NVIDIA&rsquo;s SDK for high-performance inference. Its builder takes a network definition (usually parsed from ONNX) and produces an <em>engine</em> optimized for one GPU model: it fuses layers, selects precisions (FP32, TF32, FP16, BF16, INT8, FP8 and, on recent versions and GPUs, lower), chooses the fastest kernel for each layer by timing candidates on the target hardware, and plans memory reuse <span class="cite">[<a href="#ref77">77</a>]</span>. Because tactics are timed on the target device, an engine should be built on the same GPU model, and with the same TensorRT version, as the one it will run on <span class="cite">[<a href="#ref77">77</a>]</span>.</p>
+<pre><code class="sh"><span class="cm"># Build an FP16 engine from ONNX with a dynamic batch dimension, then benchmark it</span>
+trtexec --onnx=mlp.onnx --fp16 \
+        --minShapes=x:1x512 --optShapes=x:64x512 --maxShapes=x:256x512 \
+        --saveEngine=mlp_fp16.plan
+trtexec --loadEngine=mlp_fp16.plan --shapes=x:64x512</code></pre>
+<pre><code class="py"><span class="kw">import</span> tensorrt <span class="kw">as</span> trt
+
+logger = trt.Logger(trt.Logger.WARNING)
+builder = trt.Builder(logger)
+network = builder.create_network(0)                   <span class="cm"># explicit batch is the default in TensorRT 10</span>
+parser = trt.OnnxParser(network, logger)
+<span class="kw">with</span> open(<span class="str">"mlp.onnx"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+    <span class="kw">if</span> <span class="kw">not</span> parser.parse(f.read()):
+        <span class="kw">raise</span> RuntimeError([parser.get_error(i) <span class="kw">for</span> i <span class="kw">in</span> range(parser.num_errors)])
+
+config = builder.create_builder_config()
+config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 1 &lt;&lt; 30)   <span class="cm"># 1 GiB scratch for tactics</span>
+config.set_flag(trt.BuilderFlag.FP16)                                  <span class="cm"># allow FP16 kernels</span>
+profile = builder.create_optimization_profile()
+profile.set_shape(<span class="str">"x"</span>, (1, 512), (64, 512), (256, 512))                <span class="cm"># min / opt / max</span>
+config.add_optimization_profile(profile)
+
+engine_bytes = builder.build_serialized_network(network, config)       <span class="cm"># fusion + tactic timing</span>
+<span class="kw">with</span> open(<span class="str">"mlp_fp16.plan"</span>, <span class="str">"wb"</span>) <span class="kw">as</span> f:
+    f.write(engine_bytes)</code></pre>
+<p>INT8 builds additionally need either a calibration data set or a network with explicit quantize/dequantize nodes, for example from quantization-aware training <span class="cite">[<a href="#ref36">36</a>,<a href="#ref77">77</a>]</span>.</p>
+</section>
+
+<section id="tis">
+<h3>4.6 Triton Inference Server</h3>
+<p>Triton Inference Server (not to be confused with the Triton kernel language of <a href="#fusion">&sect;3.8</a>) is NVIDIA&rsquo;s open-source model server. It was first released as the TensorRT Inference Server <span class="cite">[<a href="#ref78">78</a>]</span>. It serves models from a <strong>model repository</strong> through HTTP and gRPC endpoints, and runs them with pluggable backends such as TensorRT, ONNX Runtime, PyTorch, TensorFlow and Python <span class="cite">[<a href="#ref79">79</a>]</span>. Two features matter most for GPU efficiency <span class="cite">[<a href="#ref80">80</a>]</span>:</p>
+<ul>
+<li><strong>Dynamic batching</strong> combines individual requests that arrive close together into one larger batch, raising arithmetic intensity (<a href="#gemm">&sect;2.2</a>) at the cost of a small, configurable queueing delay.</li>
+<li><strong>Concurrent model execution</strong> runs several instances of a model, or several models, on the same GPU at once, so that one instance&rsquo;s idle gaps are filled by another.</li>
+</ul>
+<pre><code class="txt">models/
+└── mlp/
+    ├── config.pbtxt
+    └── 1/
+        └── model.plan          <span class="cm"># the TensorRT engine from §4.5 (or model.onnx for ONNX Runtime)</span></code></pre>
+<pre><code class="txt"><span class="cm"># models/mlp/config.pbtxt</span>
+name: <span class="str">"mlp"</span>
+platform: <span class="str">"tensorrt_plan"</span>
+max_batch_size: 256
+input  [ { name: <span class="str">"x"</span>, data_type: TYPE_FP32, dims: [ 512 ] } ]
+output [ { name: <span class="str">"y"</span>, data_type: TYPE_FP32, dims: [ 10 ] } ]
+dynamic_batching {
+  preferred_batch_size: [ 32, 64 ]
+  max_queue_delay_microseconds: 500     <span class="cm"># wait up to 0.5 ms to form a batch</span>
+}
+instance_group [ { count: 2, kind: KIND_GPU } ]   <span class="cm"># two concurrent instances per GPU</span></code></pre>
+<pre><code class="sh"><span class="cm"># Ports: 8000 HTTP, 8001 gRPC, 8002 Prometheus metrics. Replace &lt;yy.mm&gt; with a release tag.</span>
+<span class="kw">docker</span> run --gpus all --rm -p 8000:8000 -p 8001:8001 -p 8002:8002 \
+    -v <span class="str">"$PWD/models:/models"</span> nvcr.io/nvidia/tritonserver:&lt;yy.mm&gt;-py3 \
+    tritonserver --model-repository=/models</code></pre>
+<pre><code class="py"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> tritonclient.http <span class="kw">as</span> httpclient
+
+client = httpclient.InferenceServerClient(<span class="str">"localhost:8000"</span>)
+x = np.random.randn(8, 512).astype(np.float32)
+inp = httpclient.InferInput(<span class="str">"x"</span>, list(x.shape), <span class="str">"FP32"</span>)
+inp.set_data_from_numpy(x)
+res = client.infer(<span class="str">"mlp"</span>, inputs=[inp], outputs=[httpclient.InferRequestedOutput(<span class="str">"y"</span>)])
+print(res.as_numpy(<span class="str">"y"</span>).shape)        <span class="cm"># (8, 10)</span></code></pre>
+<p>The engine must be built with the TensorRT version that the chosen server container ships, for the reason given in <a href="#trt">&sect;4.5</a> <span class="cite">[<a href="#ref77">77</a>]</span>.</p>
+</section>
+
+<section id="vllm">
+<h3>4.7 vLLM</h3>
+<p>vLLM is a high-throughput serving engine for large language models, built around <strong>PagedAttention</strong> <span class="cite">[<a href="#ref18">18</a>]</span>. Kwon et al. observed that earlier systems stored each request&rsquo;s KV cache in one contiguous buffer sized for the maximum possible length, so that only 20.4&ndash;38.2% of KV-cache memory held actual token states; the rest was lost to reservation and fragmentation. PagedAttention borrows the idea of virtual memory paging from operating systems: the KV cache is divided into fixed-size blocks, a per-request block table maps logical to physical blocks, and the attention kernel follows the table. Blocks are allocated on demand and can be shared, for example between parallel samples of the same prompt. Waste fell to under 4%, and throughput improved 2&ndash;4&times; over FasterTransformer and Orca at the same latency <span class="cite">[<a href="#ref18">18</a>]</span>.</p>
+<p>vLLM also uses <strong>continuous (iteration-level) batching</strong>, introduced by Orca: the scheduler decides which requests are in the batch at every decoding step, so finished sequences leave and new ones join immediately instead of waiting for the whole batch to finish <span class="cite">[<a href="#ref18">18</a>,<a href="#ref81">81</a>]</span>. Together these keep the GPU working on large batches, which is exactly what the bandwidth analysis of <a href="#train-infer">&sect;2.10</a> calls for.</p>
+<div class="example">
+<p class="example-title">Worked example: KV-cache size for Llama 2 7B</p>
+<p>Llama 2 7B has 32 layers and 32 attention heads with a hidden size of 4,096, so a head dimension of 128 <span class="cite">[<a href="#ref82">82</a>]</span>. Each token stores a key and a value per layer and head:</p>
+<p class="formula">2 &times; 32 layers &times; 32 heads &times; 128 &times; 2 bytes (FP16) = 524,288 B = 0.5 MiB per token</p>
+<p>A 4,096-token sequence therefore needs <strong>2&nbsp;GiB</strong> of KV cache. On a 40&nbsp;GB A100, after about 13.5&nbsp;GB of FP16 weights, roughly 25&nbsp;GB remain, enough for about a dozen full-length sequences. If a system reserves the full 4,096 tokens per request but requests average 1,000 tokens, three quarters of that memory sits empty. Paging allocates only what is used <span class="cite">[<a href="#ref18">18</a>]</span>, and grouped-query attention, by sharing KV heads, divides the per-token figure by the group size <span class="cite">[<a href="#ref20">20</a>]</span>.</p>
+</div>
+<pre><code class="py"><span class="kw">from</span> vllm <span class="kw">import</span> LLM, SamplingParams
+
+llm = LLM(model=<span class="str">"meta-llama/Llama-2-7b-chat-hf"</span>,   <span class="cm"># any supported Hugging Face model</span>
+          dtype=<span class="str">"bfloat16"</span>,
+          gpu_memory_utilization=0.90,             <span class="cm"># fraction of GPU memory for weights + KV cache</span>
+          max_model_len=4096)
+params = SamplingParams(temperature=0.8, top_p=0.95, max_tokens=128)
+prompts = [<span class="str">"Explain PagedAttention in one paragraph."</span>,
+           <span class="str">"Why is LLM decoding memory-bandwidth bound?"</span>]
+<span class="kw">for</span> out <span class="kw">in</span> llm.generate(prompts, params):          <span class="cm"># batched and scheduled continuously</span>
+    print(out.prompt, <span class="str">"-&gt;"</span>, out.outputs[0].text)</code></pre>
+<pre><code class="sh"><span class="cm"># OpenAI-compatible HTTP server; --tensor-parallel-size splits the model across GPUs</span>
+vllm serve meta-llama/Llama-2-7b-chat-hf --dtype bfloat16 --tensor-parallel-size 2
+<span class="kw">curl</span> http://localhost:8000/v1/completions -H <span class="str">"Content-Type: application/json"</span> \
+     -d <span class="str">'{"model": "meta-llama/Llama-2-7b-chat-hf", "prompt": "GPUs are", "max_tokens": 32}'</span></code></pre>
+<p>The vLLM documentation lists the supported models, quantization formats (such as GPTQ, AWQ and FP8) and hardware back ends, which include AMD GPUs through ROCm <span class="cite">[<a href="#ref83">83</a>]</span>.</p>
+</section>
+
+<section id="llamacpp">
+<h3>4.8 llama.cpp GPU backends</h3>
+<p>llama.cpp is a C/C++ implementation of LLM inference built on the <strong>ggml</strong> tensor library. It reads models in the <strong>GGUF</strong> file format, supports many quantization types from 8 bits down to about 1.5 bits per weight, and runs on CPUs and on GPUs through several backends <span class="cite">[<a href="#ref84">84</a>]</span>. The build documentation describes backends for CUDA (NVIDIA), HIP (AMD), Metal (Apple silicon, enabled by default on macOS), Vulkan, SYCL (Intel) and others <span class="cite">[<a href="#ref85">85</a>]</span>.</p>
+<p>Its distinctive GPU feature is <strong>partial offload</strong>: <code>-ngl N</code> (<code>--n-gpu-layers</code>) places the first <em>N</em> transformer layers on the GPU and runs the rest on the CPU, so a model larger than GPU memory can still benefit from the GPU <span class="cite">[<a href="#ref84">84</a>]</span>. Because decoding is bandwidth-bound (<a href="#train-infer">&sect;2.10</a>), every layer moved from system RAM to GPU memory speeds up generation in proportion to the bandwidth difference.</p>
+<pre><code class="sh"><span class="cm"># Build with a GPU backend (choose one)</span>
+<span class="kw">cmake</span> -B build -DGGML_CUDA=ON          <span class="cm"># NVIDIA</span>
+<span class="cm"># cmake -B build -DGGML_HIP=ON         # AMD ROCm (set the GPU target, see docs/build.md)</span>
+<span class="cm"># cmake -B build -DGGML_VULKAN=ON      # Vulkan (vendor-neutral)</span>
+<span class="kw">cmake</span> --build build --config Release -j
+
+<span class="cm"># Quantize an FP16 GGUF model to 4-bit "K-quant" Q4_K_M</span>
+./build/bin/llama-quantize model-f16.gguf model-Q4_K_M.gguf Q4_K_M
+
+<span class="cm"># Run with all layers offloaded to the GPU (-ngl 99), or fewer if memory is short</span>
+./build/bin/llama-cli -m model-Q4_K_M.gguf -ngl 99 -p <span class="str">"Explain tensor cores briefly."</span>
+
+<span class="cm"># OpenAI-compatible server with a 8,192-token context</span>
+./build/bin/llama-server -m model-Q4_K_M.gguf -ngl 99 -c 8192 --port 8080</code></pre>
+<p>Executable names and options change between releases; <code>--help</code> on each tool and the repository documentation are the authoritative reference <span class="cite">[<a href="#ref84">84</a>,<a href="#ref85">85</a>]</span>.</p>
+</section>
+
+<section id="choose">
+<h3>4.9 Choosing a stack</h3>
+<table>
+<thead><tr><th>Goal</th><th>Usual choice</th><th>GPU techniques it gives you</th></tr></thead>
+<tbody>
+<tr><td>Research and training, maximum flexibility</td><td>PyTorch (+ <code>torch.compile</code>, FSDP)</td><td>AMP, fused SDPA, Inductor/Triton fusion, fused optimizers, checkpointing <span class="cite">[<a href="#ref2">2</a>,<a href="#ref31">31</a>]</span></td></tr>
+<tr><td>Large-scale training as compiled programs, TPU or GPU</td><td>JAX</td><td>XLA fusion, <code>vmap</code>, remat, sharding <span class="cite">[<a href="#ref29">29</a>,<a href="#ref32">32</a>]</span></td></tr>
+<tr><td>Existing Keras / TF production pipelines</td><td>TensorFlow</td><td>XLA, mixed-precision policies <span class="cite">[<a href="#ref72">72</a>,<a href="#ref73">73</a>]</span></td></tr>
+<tr><td>Portable inference across hardware</td><td>ONNX Runtime</td><td>Execution providers, including TensorRT <span class="cite">[<a href="#ref75">75</a>]</span></td></tr>
+<tr><td>Lowest latency on NVIDIA GPUs</td><td>TensorRT</td><td>Layer fusion, kernel auto-tuning, INT8/FP8 <span class="cite">[<a href="#ref77">77</a>]</span></td></tr>
+<tr><td>Serving many models behind one endpoint</td><td>Triton Inference Server</td><td>Dynamic batching, concurrent instances <span class="cite">[<a href="#ref80">80</a>]</span></td></tr>
+<tr><td>High-throughput LLM serving</td><td>vLLM</td><td>PagedAttention, continuous batching, quantized kernels <span class="cite">[<a href="#ref18">18</a>,<a href="#ref83">83</a>]</span></td></tr>
+<tr><td>LLMs on a laptop, workstation or mixed CPU+GPU</td><td>llama.cpp</td><td>GGUF quantization, partial GPU offload, many backends <span class="cite">[<a href="#ref84">84</a>]</span></td></tr>
+</tbody></table>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section id="exercises">
+<h2>5. Exercises with solutions</h2>
+<p>Unless stated otherwise, use the A100 40 GB figures from <a href="#intro">&sect;1</a>: 312 dense BF16/FP16 TFLOPS, 1,555 GB/s, ridge point &asymp; 200 FLOP/byte <span class="cite">[<a href="#ref5">5</a>]</span>. Count a multiply&ndash;add as 2 FLOPs.</p>
+
+<div class="exercise">
+<p class="ex-title">Exercise 1 &middot; A feed-forward GEMM</p>
+<p>A transformer feed-forward layer maps 4,096 tokens from width 4,096 to width 16,384 in BF16. (a) How many FLOPs? (b) What is the arithmetic intensity with minimum traffic? (c) What is the lower bound on its time?</p>
+<details><summary>Show solution</summary>
+<p>(a) M = 4,096, K = 4,096, N = 16,384: 2&nbsp;&times;&nbsp;4,096&nbsp;&times;&nbsp;4,096&nbsp;&times;&nbsp;16,384 = <strong>5.50&nbsp;&times;&nbsp;10<sup>11</sup></strong> FLOPs.</p>
+<p>(b) Bytes = 2&nbsp;&times;&nbsp;(4,096&nbsp;&times;&nbsp;4,096 + 4,096&nbsp;&times;&nbsp;16,384 + 4,096&nbsp;&times;&nbsp;16,384) = 302&nbsp;MB. AI = 5.50&nbsp;&times;&nbsp;10<sup>11</sup>&nbsp;/&nbsp;3.02&nbsp;&times;&nbsp;10<sup>8</sup> &asymp; <strong>1,820 FLOP/byte</strong>: compute-bound.</p>
+<p>(c) 5.50&nbsp;&times;&nbsp;10<sup>11</sup>&nbsp;/&nbsp;312&nbsp;&times;&nbsp;10<sup>12</sup> &asymp; <strong>1.76&nbsp;ms</strong> (<a href="#gemm">&sect;2.2</a>).</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 2 &middot; The backward pass of that layer</p>
+<p>Which GEMMs does the backward pass of the layer in Exercise 1 perform, and how many FLOPs in total?</p>
+<details><summary>Show solution</summary>
+<p>With upstream gradient <em>G</em> (4,096&nbsp;&times;&nbsp;16,384): the input gradient <em>GW</em><sup>T</sup> (4,096&nbsp;&times;&nbsp;16,384 by 16,384&nbsp;&times;&nbsp;4,096) and the weight gradient <em>X</em><sup>T</sup><em>G</em> (4,096&nbsp;&times;&nbsp;4,096 by 4,096&nbsp;&times;&nbsp;16,384). Each has the same 2<em>MNK</em> as the forward GEMM, so the backward pass costs <strong>1.10&nbsp;&times;&nbsp;10<sup>12</sup></strong> FLOPs, twice the forward. Forward plus backward is 3&times; the forward, matching the 6<em>N</em>-per-token rule (<a href="#backprop">&sect;2.7</a>) <span class="cite">[<a href="#ref24">24</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 3 &middot; Convolution cost</p>
+<p>A 3&times;3 convolution with stride 1 and &ldquo;same&rdquo; padding has 256 input and 256 output channels on a 56&times;56 feature map, batch 32. (a) How many FLOPs? (b) What are the im2col GEMM dimensions? (c) How many multiplications would Winograd F(2&times;2,&nbsp;3&times;3) save?</p>
+<details><summary>Show solution</summary>
+<p>(a) 2&nbsp;&times;&nbsp;32&nbsp;&times;&nbsp;256&nbsp;&times;&nbsp;56&nbsp;&times;&nbsp;56&nbsp;&times;&nbsp;256&nbsp;&times;&nbsp;9 &asymp; <strong>118&nbsp;GFLOP</strong>.</p>
+<p>(b) M = 32&nbsp;&times;&nbsp;56&nbsp;&times;&nbsp;56 = 100,352, N = 256, K = 256&nbsp;&times;&nbsp;9 = 2,304 <span class="cite">[<a href="#ref10">10</a>]</span>.</p>
+<p>(c) F(2&times;2,&nbsp;3&times;3) needs 16 multiplications per 2&times;2 output tile instead of 36, a 2.25&times; reduction in multiplications for the transform-domain product, before the cost of the input and output transforms <span class="cite">[<a href="#ref11">11</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 4 &middot; Attention vs. projections</p>
+<p>A layer has <em>n</em> = 4,096 tokens, <em>d</em><sub>model</sub> = 4,096 and 32 heads. Compare the FLOPs of the attention core (<em>QK</em><sup>T</sup> and <em>PV</em>) with those of the four <em>d</em>&times;<em>d</em> projections (Q, K, V, output). How much memory would materialized FP16 scores take?</p>
+<details><summary>Show solution</summary>
+<p>Attention core: 4<em>n</em><sup>2</sup><em>d</em><sub>model</sub> = 4&nbsp;&times;&nbsp;4,096<sup>2</sup>&nbsp;&times;&nbsp;4,096 = 2.75&nbsp;&times;&nbsp;10<sup>11</sup>. Projections: 4&nbsp;&times;&nbsp;2<em>nd</em><sup>2</sup> = 8&nbsp;&times;&nbsp;4,096<sup>3</sup> = 5.50&nbsp;&times;&nbsp;10<sup>11</sup>. The ratio is <em>n</em>/(2<em>d</em>) = 0.5, so attention FLOPs overtake the projections once <em>n</em> &gt; 2<em>d</em>. Scores: 4,096<sup>2</sup>&nbsp;&times;&nbsp;32&nbsp;&times;&nbsp;2&nbsp;B = <strong>1.07&nbsp;GB</strong> per layer per sequence, which FlashAttention never stores (<a href="#flash">&sect;3.10</a>) <span class="cite">[<a href="#ref14">14</a>,<a href="#ref15">15</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 5 &middot; Training memory</p>
+<p>Estimate the model-state memory to train a 13&nbsp;B-parameter model with mixed-precision Adam, and the per-GPU share with ZeRO stage 3 on 16 GPUs.</p>
+<details><summary>Show solution</summary>
+<p>16 bytes per parameter &times; 13&nbsp;&times;&nbsp;10<sup>9</sup> = <strong>208&nbsp;GB</strong>. Stage 3 divides all model states by the data-parallel degree: 208/16 = <strong>13&nbsp;GB per GPU</strong>, plus activations and temporary buffers for gathered parameters <span class="cite">[<a href="#ref33">33</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 6 &middot; Encode &minus;2.5</p>
+<p>Write &minus;2.5 in FP16, BF16, FP8 E4M3 and FP8 E5M2, as bit fields and in hex.</p>
+<details><summary>Show solution</summary>
+<p>&minus;2.5 = &minus;1.25&nbsp;&times;&nbsp;2<sup>1</sup>, sign 1, mantissa fraction 0.25 = 0.01<sub>2</sub>.</p>
+<ul>
+<li>FP16: exponent 1 + 15 = 16 = 10000; mantissa 0100000000 &rarr; 1 10000 0100000000 = <strong>0xC100</strong>.</li>
+<li>BF16: exponent 1 + 127 = 128 = 10000000; mantissa 0100000 &rarr; 1 10000000 0100000 = <strong>0xC020</strong> (the top half of FP32 0xC0200000).</li>
+<li>E4M3: exponent 1 + 7 = 8 = 1000; mantissa 010 &rarr; 1 1000 010 = <strong>0xC2</strong>.</li>
+<li>E5M2: exponent 1 + 15 = 16 = 10000; mantissa 01 &rarr; 1 10000 01 = <strong>0xC1</strong>.</li>
+</ul>
+<p>All four are exact, because 1.25 needs only two mantissa bits. The encoder in <a href="#formats">&sect;3.3</a> gives the same results <span class="cite">[<a href="#ref35">35</a>,<a href="#ref42">42</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 7 &middot; Why 448 and 57,344?</p>
+<p>Derive the largest finite values of E4M3 and E5M2.</p>
+<details><summary>Show solution</summary>
+<p><strong>E5M2</strong> follows IEEE conventions, so exponent field 11111 is reserved for Inf/NaN. The largest finite value has exponent field 11110 = 30 and mantissa 11: 1.75&nbsp;&times;&nbsp;2<sup>30&minus;15</sup> = 1.75&nbsp;&times;&nbsp;32,768 = <strong>57,344</strong>.</p>
+<p><strong>E4M3</strong> has no infinities and uses only the pattern S.1111.111 for NaN, so exponent field 1111 = 15 is usable with mantissa up to 110: 1.75&nbsp;&times;&nbsp;2<sup>15&minus;7</sup> = 1.75&nbsp;&times;&nbsp;256 = <strong>448</strong>. With IEEE conventions it would stop at 1.875&nbsp;&times;&nbsp;2<sup>14&minus;7</sup> = 240 <span class="cite">[<a href="#ref35">35</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 8 &middot; Symmetric INT8</p>
+<p>A weight tensor has max |<em>w</em>| = 0.5. With symmetric per-tensor INT8 (range &minus;127 to 127), find the scale, the code for <em>w</em> = 0.123 and the dequantized value.</p>
+<details><summary>Show solution</summary>
+<p><em>S</em> = 0.5/127 &asymp; 0.003937. <em>q</em> = round(0.123/0.003937) = round(31.24) = <strong>31</strong>. Dequantized: 31&nbsp;&times;&nbsp;0.003937 &asymp; <strong>0.12205</strong>, an error of about 0.00095, below <em>S</em>/2 <span class="cite">[<a href="#ref36">36</a>]</span>. A single large outlier would inflate <em>S</em> for every weight, which is why per-channel or per-group scales are preferred (<a href="#quant">&sect;3.5</a>) <span class="cite">[<a href="#ref49">49</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 9 &middot; KV cache for a 13&nbsp;B model</p>
+<p>Llama 2 13B has 40 layers, 40 heads and a hidden size of 5,120 <span class="cite">[<a href="#ref82">82</a>]</span>. How large is the FP16 KV cache for a batch of 8 sequences of 4,096 tokens?</p>
+<details><summary>Show solution</summary>
+<p>Head dimension 5,120/40 = 128. Per token: 2&nbsp;&times;&nbsp;40&nbsp;&times;&nbsp;40&nbsp;&times;&nbsp;128&nbsp;&times;&nbsp;2&nbsp;B = 819,200&nbsp;B &asymp; 0.78&nbsp;MiB. Tokens: 8&nbsp;&times;&nbsp;4,096 = 32,768. Total: 819,200&nbsp;&times;&nbsp;32,768 &asymp; <strong>26.8&nbsp;GB</strong>, about the same as the 26&nbsp;GB of FP16 weights. This is why KV-cache management dominates LLM serving (<a href="#vllm">&sect;4.7</a>) <span class="cite">[<a href="#ref18">18</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 10 &middot; Decoding ceiling after quantization</p>
+<p>Estimate the batch-1 decoding ceiling for a 13&nbsp;B model on an A100 in FP16 and in a 4.5-bit block-scaled format.</p>
+<details><summary>Show solution</summary>
+<p>FP16: 26&nbsp;GB per token &rarr; 1,555/26 &asymp; <strong>60 tokens/s</strong>. 4.5 bits: 13&nbsp;&times;&nbsp;10<sup>9</sup>&nbsp;&times;&nbsp;4.5/8 = 7.3&nbsp;GB &rarr; 1,555/7.3 &asymp; <strong>213 tokens/s</strong>. Both ignore KV-cache reads, which grow with context length, and assume the dequantizing kernel keeps up with memory (<a href="#fp8">&sect;3.4</a>, <a href="#train-infer">&sect;2.10</a>).</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 11 &middot; Activation memory and checkpointing</p>
+<p>Use the Korthikanti formula for a model with <em>s</em> = 4,096, <em>b</em> = 1, <em>h</em> = 4,096, <em>a</em> = 32 and 32 layers. Compare no optimization, dropping the attention term (FlashAttention or selective recomputation), and full checkpointing.</p>
+<details><summary>Show solution</summary>
+<p><em>sbh</em> = 16.8&nbsp;M and 5<em>as</em>/<em>h</em> = 160. Per layer: 16.8&nbsp;M&nbsp;&times;&nbsp;194 = 3.25&nbsp;GB, so <strong>104&nbsp;GB</strong> for 32 layers. Without the attention term: 16.8&nbsp;M&nbsp;&times;&nbsp;34 = 0.57&nbsp;GB per layer, <strong>18.3&nbsp;GB</strong>. Full checkpointing: 2<em>sbh</em> = 33.6&nbsp;MB per layer, <strong>1.07&nbsp;GB</strong>, plus one layer&rsquo;s activations while recomputing <span class="cite">[<a href="#ref34">34</a>,<a href="#ref54">54</a>]</span>. At this sequence length the <em>n</em><sup>2</sup> attention term is 82% of the total, which is why fused attention is the first fix to apply.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 12 &middot; Add causal masking to the CUDA kernel</p>
+<p>Modify <code>flash_attn_fwd_simple</code> in <a href="#flash">&sect;3.10</a> so that query <em>i</em> attends only to keys <em>j</em> &le; <em>i</em>. Be careful with <code>__syncthreads</code>.</p>
+<details><summary>Show solution</summary>
+<p>Two changes. First, a block whose last query is <em>i</em><sub>max</sub> = (blockIdx.x + 1)&middot;blockDim.x &minus; 1 needs no tile with <em>j</em><sub>0</sub> &gt; <em>i</em><sub>max</sub>, and this condition is the same for every thread in the block, so it is safe to leave the loop. Second, inside a tile each thread limits its own inner loop; all threads still reach both barriers.</p>
+<pre><code class="cuda"><span class="kw">const</span> <span class="kw">int</span> i_max = (blockIdx.x + 1) * blockDim.x - 1;
+<span class="kw">for</span> (<span class="kw">int</span> j0 = 0; j0 &lt; n; j0 += BK) {
+    <span class="kw">if</span> (j0 &gt; i_max) break;                          <span class="cm">// block-uniform: no thread skips a barrier</span>
+    /* ... cooperative load and __syncthreads() as before ... */
+    <span class="kw">int</span> jmax = min(BK, n - j0);
+    jmax = min(jmax, i - j0 + 1);                   <span class="cm">// per-thread causal limit</span>
+    <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; jmax; ++r) { /* unchanged */ }   <span class="cm">// jmax &lt;= 0 means no work</span>
+    __syncthreads();
+}</code></pre>
+<p>Every active query sees at least key 0 (in the first tile), so <em>&ell;</em> &gt; 0 and the final division is safe. Inactive threads (<em>i</em> &ge; <em>n</em>) are harmless because they never write. Skipping the upper-triangle tiles halves the work, as FlashAttention&rsquo;s causal kernels do <span class="cite">[<a href="#ref62">62</a>]</span>.</p>
+</details>
+</div>
+
+<div class="exercise">
+<p class="ex-title">Exercise 13 &middot; Debugging FP16 training</p>
+<p>A model trains well in FP32, but with FP16 autocast the loss becomes NaN after a few hundred steps. List likely causes and fixes.</p>
+<details><summary>Show solution</summary>
+<ul>
+<li><strong>No loss scaling, or a fixed scale that is too high.</strong> Use dynamic scaling with <code>GradScaler</code>, which skips steps with Inf/NaN gradients and lowers the scale <span class="cite">[<a href="#ref26">26</a>,<a href="#ref43">43</a>]</span>.</li>
+<li><strong>Overflow in activations</strong> above 65,504, for example in attention logits or unnormalized sums. Keep softmax, normalization and losses in FP32 (autocast does this for its listed operations) or switch to BF16, which has FP32&rsquo;s range <span class="cite">[<a href="#ref43">43</a>,<a href="#ref44">44</a>]</span>.</li>
+<li><strong>Gradient clipping applied to scaled gradients.</strong> Call <code>scaler.unscale_(optimizer)</code> before clipping.</li>
+<li><strong>Hand-written kernels or custom functions</strong> that accumulate in FP16. Accumulate in FP32, and check them with <code>gradcheck</code> in FP64 <span class="cite">[<a href="#ref25">25</a>]</span>.</li>
+</ul>
+</details>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="trivia">
+<h2>6. Trivia with answers</h2>
+<div class="trivia-grid">
+<details class="trivia"><summary>On what hardware was AlexNet trained, and for how long?</summary><p>Two NVIDIA GTX 580 GPUs with 3 GB each, for five to six days. The network was split across the two GPUs because it did not fit in one <span class="cite">[<a href="#ref4">4</a>]</span>.</p></details>
+<details class="trivia"><summary>How long did the original Transformer take to train?</summary><p>The base model trained for 12 hours on 8 NVIDIA P100 GPUs; the big model took 3.5 days <span class="cite">[<a href="#ref14">14</a>]</span>.</p></details>
+<details class="trivia"><summary>What was Triton Inference Server originally called?</summary><p>TensorRT Inference Server. It is unrelated to the Triton kernel language, which began as Philippe Tillet&rsquo;s research project and was published at MAPL 2019 <span class="cite">[<a href="#ref56">56</a>,<a href="#ref78">78</a>]</span>.</p></details>
+<details class="trivia"><summary>Which paper is one of the earliest to run a neural network on a GPU?</summary><p>Oh and Jung&rsquo;s &ldquo;GPU implementation of neural networks&rdquo;, published in <em>Pattern Recognition</em> in 2004, years before CUDA <span class="cite">[<a href="#ref86">86</a>]</span>.</p></details>
+<details class="trivia"><summary>Which operating-system idea inspired PagedAttention?</summary><p>Virtual memory with paging: KV-cache blocks play the role of pages, and per-request block tables play the role of page tables <span class="cite">[<a href="#ref18">18</a>]</span>.</p></details>
+<details class="trivia"><summary>Who described reverse-mode automatic differentiation before backpropagation became famous?</summary><p>Seppo Linnainmaa, in his 1970 master&rsquo;s thesis; Rumelhart, Hinton and Williams popularized backpropagation for neural networks in <em>Nature</em> in 1986 <span class="cite">[<a href="#ref22">22</a>,<a href="#ref27">27</a>]</span>.</p></details>
+<details class="trivia"><summary>What does XLA stand for?</summary><p>Accelerated Linear Algebra, the compiler used by JAX and TensorFlow (and by PyTorch/XLA) <span class="cite">[<a href="#ref32">32</a>]</span>.</p></details>
+<details class="trivia"><summary>What are all the non-negative values of FP4 E2M1?</summary><p>0, 0.5, 1, 1.5, 2, 3, 4 and 6. That is why FP4 is only used with per-block scale factors <span class="cite">[<a href="#ref45">45</a>]</span>.</p></details>
+<details class="trivia"><summary>Which famous title does &ldquo;Fast transformer decoding: one write-head is all you need&rdquo; echo?</summary><p>&ldquo;Attention is all you need&rdquo;. Shazeer&rsquo;s 2019 paper introduced multi-query attention, which shares one key/value head across all query heads <span class="cite">[<a href="#ref14">14</a>,<a href="#ref19">19</a>]</span>.</p></details>
+<details class="trivia"><summary>How many FLOPs per token does training a dense transformer cost?</summary><p>About 6<em>N</em> for a model with <em>N</em> parameters: 2<em>N</em> forward and 4<em>N</em> backward <span class="cite">[<a href="#ref24">24</a>]</span>.</p></details>
+<details class="trivia"><summary>How fast is FlashAttention-3 in FP8 on an H100?</summary><p>Close to 1.2 PFLOPS, and up to 740 TFLOPS in FP16 <span class="cite">[<a href="#ref63">63</a>]</span>.</p></details>
+<details class="trivia"><summary>What hardware feature halves the work for 2:4-sparse weights?</summary><p>Sparse tensor cores, introduced with the Ampere A100, which skip the two zeros in every group of four <span class="cite">[<a href="#ref5">5</a>]</span>.</p></details>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="cheatsheet">
+<h2>7. Quick-reference checklist</h2>
+<table class="cheat">
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>First things to try</th><th>Section</th></tr></thead>
+<tbody>
+<tr><td>Matmuls far below tensor-core peak</td><td>FP32 without TF32, odd dimensions, tiny batches</td><td>BF16/FP16 autocast, TF32, pad dimensions to multiples of 8&ndash;64, larger batches</td><td>&sect;2.2, &sect;3.1</td></tr>
+<tr><td>Many short elementwise kernels in the profile</td><td>Unfused eager-mode operations</td><td><code>torch.compile</code>, XLA, fused kernels in Triton</td><td>&sect;3.8</td></tr>
+<tr><td>Out of memory with long sequences</td><td>Materialized attention scores</td><td>SDPA / FlashAttention</td><td>&sect;3.6, &sect;3.10</td></tr>
+<tr><td>Out of memory in training generally</td><td>Activations or optimizer state</td><td>Checkpointing, ZeRO/FSDP, gradient accumulation</td><td>&sect;3.7, &sect;3.12</td></tr>
+<tr><td>NaN or Inf loss in FP16</td><td>Overflow or underflow</td><td>Dynamic loss scaling, FP32 reductions, BF16</td><td>&sect;3.2</td></tr>
+<tr><td>Optimizer step takes a large share of the step time</td><td>Per-tensor kernel launches</td><td><code>fused=True</code> or <code>foreach=True</code></td><td>&sect;3.9</td></tr>
+<tr><td>LLM decoding slow at batch 1</td><td>Memory-bandwidth bound</td><td>Weight quantization, batching, speculative methods</td><td>&sect;2.10, &sect;3.5</td></tr>
+<tr><td>LLM serving runs out of KV-cache memory</td><td>Reservation and fragmentation</td><td>Paged KV cache (vLLM), GQA models, FP8 KV cache</td><td>&sect;4.7</td></tr>
+<tr><td>Inference latency too high on NVIDIA</td><td>Framework overhead, unfused graph</td><td>TensorRT engine, CUDA graphs, FP16/INT8/FP8</td><td>&sect;4.5</td></tr>
+<tr><td>Model larger than GPU memory on a workstation</td><td>Capacity</td><td>4-bit GGUF and partial offload with llama.cpp</td><td>&sect;4.8</td></tr>
+</tbody></table>
+</section>
+
+</main>
+
+<section id="references" class="refs">
+<h2>References</h2>
+<p class="refnote">References are numbered in order of first citation (Vancouver style). Online documentation is versioned and updated continuously; the access date is given for each web source. Conference papers that also appear on arXiv list the arXiv identifier, and DOIs are given only where they were confirmed.</p>
+<ol>
+<li id="ref1">Abadi M, Barham P, Chen J, Chen Z, Davis A, Dean J, et al. TensorFlow: a system for large-scale machine learning. In: 12th USENIX Symposium on Operating Systems Design and Implementation (OSDI &rsquo;16); 2016 Nov 2&ndash;4; Savannah, GA. Berkeley (CA): USENIX Association; 2016. p. 265&ndash;83.</li>
+<li id="ref2">Paszke A, Gross S, Massa F, Lerer A, Bradbury J, Chanan G, et al. PyTorch: an imperative style, high-performance deep learning library. In: Advances in Neural Information Processing Systems 32 (NeurIPS 2019); 2019 Dec 8&ndash;14; Vancouver, Canada. Red Hook (NY): Curran Associates; 2019. p. 8024&ndash;35.</li>
+<li id="ref3">Raina R, Madhavan A, Ng AY. Large-scale deep unsupervised learning using graphics processors. In: Proceedings of the 26th Annual International Conference on Machine Learning (ICML &rsquo;09); 2009 Jun 14&ndash;18; Montreal, Canada. New York: ACM; 2009. p. 873&ndash;80. doi:<a href="https://doi.org/10.1145/1553374.1553486">10.1145/1553374.1553486</a></li>
+<li id="ref4">Krizhevsky A, Sutskever I, Hinton GE. ImageNet classification with deep convolutional neural networks. In: Advances in Neural Information Processing Systems 25 (NIPS 2012); 2012 Dec 3&ndash;6; Lake Tahoe, NV. Red Hook (NY): Curran Associates; 2012. p. 1097&ndash;105.</li>
+<li id="ref5">NVIDIA Corporation. NVIDIA A100 Tensor Core GPU architecture [white paper]. Santa Clara (CA): NVIDIA; 2020. Available from: <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf">https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf</a></li>
+<li id="ref6">Williams S, Waterman A, Patterson D. Roofline: an insightful visual performance model for multicore architectures. Commun ACM. 2009;52(4):65&ndash;76. doi:<a href="https://doi.org/10.1145/1498765.1498785">10.1145/1498765.1498785</a></li>
+<li id="ref7">PyTorch Contributors. CUDA semantics (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/notes/cuda.html">https://docs.pytorch.org/docs/stable/notes/cuda.html</a></li>
+<li id="ref8">PyTorch Contributors. HIP (ROCm) semantics (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/notes/hip.html">https://docs.pytorch.org/docs/stable/notes/hip.html</a></li>
+<li id="ref9">NVIDIA Corporation. cuBLAS library documentation [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/cuda/cublas/">https://docs.nvidia.com/cuda/cublas/</a></li>
+<li id="ref10">Chetlur S, Woolley C, Vandermersch P, Cohen J, Tran J, Catanzaro B, et al. cuDNN: efficient primitives for deep learning [Preprint]. arXiv:1410.0759. 2014.</li>
+<li id="ref11">Lavin A, Gray S. Fast algorithms for convolutional neural networks. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2016 Jun 27&ndash;30; Las Vegas, NV. Piscataway (NJ): IEEE; 2016. p. 4013&ndash;21. arXiv:1509.09308.</li>
+<li id="ref12">NVIDIA Corporation. NVIDIA cuDNN documentation [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/cudnn/">https://docs.nvidia.com/deeplearning/cudnn/</a></li>
+<li id="ref13">He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2016 Jun 27&ndash;30; Las Vegas, NV. Piscataway (NJ): IEEE; 2016. p. 770&ndash;8. arXiv:1512.03385.</li>
+<li id="ref14">Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, et al. Attention is all you need. In: Advances in Neural Information Processing Systems 30 (NIPS 2017); 2017 Dec 4&ndash;9; Long Beach, CA. Red Hook (NY): Curran Associates; 2017. p. 5998&ndash;6008.</li>
+<li id="ref15">Dao T, Fu DY, Ermon S, Rudra A, R&eacute; C. FlashAttention: fast and memory-efficient exact attention with IO-awareness. In: Advances in Neural Information Processing Systems 35 (NeurIPS 2022); 2022 Nov 28&ndash;Dec 9; New Orleans, LA. Red Hook (NY): Curran Associates; 2022. p. 16344&ndash;59. arXiv:2205.14135.</li>
+<li id="ref16">Milakov M, Gimelshein N. Online normalizer calculation for softmax [Preprint]. arXiv:1805.02867. 2018.</li>
+<li id="ref17">NVIDIA Corporation. CUDA C++ Programming Guide [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/">https://docs.nvidia.com/cuda/cuda-c-programming-guide/</a></li>
+<li id="ref18">Kwon W, Li Z, Zhuang S, Sheng Y, Zheng L, Yu CH, et al. Efficient memory management for large language model serving with PagedAttention. In: Proceedings of the 29th Symposium on Operating Systems Principles (SOSP &rsquo;23); 2023 Oct 23&ndash;26; Koblenz, Germany. New York: ACM; 2023. p. 611&ndash;26. doi:<a href="https://doi.org/10.1145/3600006.3613165">10.1145/3600006.3613165</a></li>
+<li id="ref19">Shazeer N. Fast transformer decoding: one write-head is all you need [Preprint]. arXiv:1911.02150. 2019.</li>
+<li id="ref20">Ainslie J, Lee-Thorp J, de Jong M, Zemlyanskiy Y, Lebr&oacute;n F, Sanghai S. GQA: training generalized multi-query transformer models from multi-head checkpoints. In: Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP); 2023 Dec 6&ndash;10; Singapore. Stroudsburg (PA): Association for Computational Linguistics; 2023. p. 4895&ndash;901. arXiv:2305.13245.</li>
+<li id="ref21">PyTorch Contributors. torch.nn.functional.scaled_dot_product_attention (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html</a></li>
+<li id="ref22">Rumelhart DE, Hinton GE, Williams RJ. Learning representations by back-propagating errors. Nature. 1986;323(6088):533&ndash;6. doi:<a href="https://doi.org/10.1038/323533a0">10.1038/323533a0</a></li>
+<li id="ref23">Goodfellow I, Bengio Y, Courville A. Deep learning. Cambridge (MA): MIT Press; 2016.</li>
+<li id="ref24">Kaplan J, McCandlish S, Henighan T, Brown TB, Chess B, Child R, et al. Scaling laws for neural language models [Preprint]. arXiv:2001.08361. 2020.</li>
+<li id="ref25">PyTorch Contributors. Autograd mechanics (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">https://docs.pytorch.org/docs/stable/notes/autograd.html</a></li>
+<li id="ref26">Micikevicius P, Narang S, Alben J, Diamos G, Elsen E, Garcia D, et al. Mixed precision training. In: 6th International Conference on Learning Representations (ICLR 2018); 2018 Apr 30&ndash;May 3; Vancouver, Canada. arXiv:1710.03740.</li>
+<li id="ref27">Baydin AG, Pearlmutter BA, Radul AA, Siskind JM. Automatic differentiation in machine learning: a survey. J Mach Learn Res. 2018;18(153):1&ndash;43.</li>
+<li id="ref28">Griewank A, Walther A. Evaluating derivatives: principles and techniques of algorithmic differentiation. 2nd ed. Philadelphia (PA): Society for Industrial and Applied Mathematics; 2008.</li>
+<li id="ref29">Frostig R, Johnson MJ, Leary C. Compiling machine learning programs via high-level tracing. In: SysML Conference 2018; 2018 Feb 15&ndash;16; Stanford, CA.</li>
+<li id="ref30">Bradbury J, Frostig R, Hawkins P, Johnson MJ, Leary C, Maclaurin D, et al. JAX: composable transformations of Python+NumPy programs [software]. Version 0.3.13. 2018 [cited 2026 Nov 25]. Available from: <a href="https://github.com/jax-ml/jax">https://github.com/jax-ml/jax</a></li>
+<li id="ref31">Ansel J, Yang E, He H, Gimelshein N, Jain A, Voznesensky M, et al. PyTorch 2: faster machine learning through dynamic Python bytecode transformation and graph compilation. In: Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2 (ASPLOS &rsquo;24); 2024 Apr 27&ndash;May 1; La Jolla, CA. New York: ACM; 2024. p. 929&ndash;47. doi:<a href="https://doi.org/10.1145/3620665.3640366">10.1145/3620665.3640366</a></li>
+<li id="ref32">OpenXLA Project. XLA: optimizing compiler for machine learning [Internet]. Mountain View (CA): OpenXLA; [cited 2026 Nov 25]. Available from: <a href="https://openxla.org/xla">https://openxla.org/xla</a></li>
+<li id="ref33">Rajbhandari S, Rasley J, Ruwase O, He Y. ZeRO: memory optimizations toward training trillion parameter models. In: SC20: International Conference for High Performance Computing, Networking, Storage and Analysis; 2020 Nov 9&ndash;19; Atlanta, GA (virtual). Piscataway (NJ): IEEE; 2020. p. 1&ndash;16. doi:<a href="https://doi.org/10.1109/SC41405.2020.00024">10.1109/SC41405.2020.00024</a></li>
+<li id="ref34">Korthikanti VA, Casper J, Lym S, McAfee L, Andersch M, Shoeybi M, et al. Reducing activation recomputation in large transformer models. In: Proceedings of Machine Learning and Systems 5 (MLSys 2023); 2023 Jun 4&ndash;8; Miami, FL. arXiv:2205.05198.</li>
+<li id="ref35">Micikevicius P, Stosic D, Burgess N, Cornea M, Dubey P, Grisenthwaite R, et al. FP8 formats for deep learning [Preprint]. arXiv:2209.05433. 2022.</li>
+<li id="ref36">Jacob B, Kligys S, Chen B, Zhu M, Tang M, Howard A, et al. Quantization and training of neural networks for efficient integer-arithmetic-only inference. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2018 Jun 18&ndash;23; Salt Lake City, UT. Piscataway (NJ): IEEE; 2018. p. 2704&ndash;13. arXiv:1712.05877.</li>
+<li id="ref37">Frantar E, Ashkboos S, Hoefler T, Alistarh D. GPTQ: accurate post-training quantization for generative pre-trained transformers. In: 11th International Conference on Learning Representations (ICLR 2023); 2023 May 1&ndash;5; Kigali, Rwanda. arXiv:2210.17323.</li>
+<li id="ref38">NVIDIA Corporation. NVIDIA Tesla V100 GPU architecture [white paper]. Santa Clara (CA): NVIDIA; 2017. Available from: <a href="https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf">https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf</a></li>
+<li id="ref39">NVIDIA Corporation. NVIDIA H100 Tensor Core GPU architecture [white paper]. Santa Clara (CA): NVIDIA; 2022. Available from: <a href="https://resources.nvidia.com/en-us-tensor-core">https://resources.nvidia.com/en-us-tensor-core</a></li>
+<li id="ref40">NVIDIA Corporation. NVIDIA Blackwell architecture [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/">https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/</a></li>
+<li id="ref41">Advanced Micro Devices. AMD CDNA 3 architecture [white paper]. Santa Clara (CA): AMD; 2023. Available from: <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf">https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf</a></li>
+<li id="ref42">IEEE Computer Society. IEEE standard for floating-point arithmetic. IEEE Std 754-2019 (Revision of IEEE 754-2008). New York: IEEE; 2019. doi:<a href="https://doi.org/10.1109/IEEESTD.2019.8766229">10.1109/IEEESTD.2019.8766229</a></li>
+<li id="ref43">PyTorch Contributors. Automatic mixed precision package: torch.amp (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/amp.html">https://docs.pytorch.org/docs/stable/amp.html</a></li>
+<li id="ref44">Kalamkar D, Mudigere D, Mellempudi N, Das D, Banerjee K, Avancha S, et al. A study of BFLOAT16 for deep learning training [Preprint]. arXiv:1905.12322. 2019.</li>
+<li id="ref45">Open Compute Project. OCP Microscaling Formats (MX) specification, version 1.0 [Internet]. Open Compute Project Foundation; 2023 [cited 2026 Nov 25]. Available from: <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf">https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf</a></li>
+<li id="ref46">NVIDIA Corporation. Transformer Engine documentation [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/index.html">https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/index.html</a></li>
+<li id="ref47">Rouhani BD, Zhao R, More A, Hall M, Khodamoradi A, Deng S, et al. Microscaling data formats for deep learning [Preprint]. arXiv:2310.10537. 2023.</li>
+<li id="ref48">NVIDIA Corporation. Introducing NVFP4 for efficient and accurate low-precision inference [Internet]. NVIDIA Technical Blog; 2025 [cited 2026 Nov 25]. Available from: <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/</a></li>
+<li id="ref49">Nagel M, Fournarakis M, Amjad RA, Bondarenko Y, van Baalen M, Blankevoort T. A white paper on neural network quantization [Preprint]. arXiv:2106.08295. 2021.</li>
+<li id="ref50">Dettmers T, Lewis M, Belkada Y, Zettlemoyer L. LLM.int8(): 8-bit matrix multiplication for transformers at scale. In: Advances in Neural Information Processing Systems 35 (NeurIPS 2022); 2022 Nov 28&ndash;Dec 9; New Orleans, LA. arXiv:2208.07339.</li>
+<li id="ref51">Lin J, Tang J, Tang H, Yang S, Chen WM, Wang WC, et al. AWQ: activation-aware weight quantization for on-device LLM compression and acceleration. In: Proceedings of Machine Learning and Systems 6 (MLSys 2024); 2024 May 13&ndash;16; Santa Clara, CA. arXiv:2306.00978.</li>
+<li id="ref52">Xiao G, Lin J, Seznec M, Wu H, Demouth J, Han S. SmoothQuant: accurate and efficient post-training quantization for large language models. In: Proceedings of the 40th International Conference on Machine Learning (ICML 2023); 2023 Jul 23&ndash;29; Honolulu, HI. PMLR 202. p. 38087&ndash;99. arXiv:2211.10438.</li>
+<li id="ref53">Rabe MN, Staats C. Self-attention does not need O(n<sup>2</sup>) memory [Preprint]. arXiv:2112.05682. 2021.</li>
+<li id="ref54">Chen T, Xu B, Zhang C, Guestrin C. Training deep nets with sublinear memory cost [Preprint]. arXiv:1604.06174. 2016.</li>
+<li id="ref55">PyTorch Contributors. torch.utils.checkpoint (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/checkpoint.html">https://docs.pytorch.org/docs/stable/checkpoint.html</a></li>
+<li id="ref56">Tillet P, Kung HT, Cox D. Triton: an intermediate language and compiler for tiled neural network computations. In: Proceedings of the 3rd ACM SIGPLAN International Workshop on Machine Learning and Programming Languages (MAPL 2019); 2019 Jun 22; Phoenix, AZ. New York: ACM; 2019. p. 10&ndash;9. doi:<a href="https://doi.org/10.1145/3315508.3329973">10.1145/3315508.3329973</a></li>
+<li id="ref57">Triton contributors. Triton language documentation and tutorials [Internet]. [cited 2026 Nov 25]. Available from: <a href="https://triton-lang.org/main/index.html">https://triton-lang.org/main/index.html</a></li>
+<li id="ref58">Kingma DP, Ba J. Adam: a method for stochastic optimization. In: 3rd International Conference on Learning Representations (ICLR 2015); 2015 May 7&ndash;9; San Diego, CA. arXiv:1412.6980.</li>
+<li id="ref59">Loshchilov I, Hutter F. Decoupled weight decay regularization. In: 7th International Conference on Learning Representations (ICLR 2019); 2019 May 6&ndash;9; New Orleans, LA. arXiv:1711.05101.</li>
+<li id="ref60">PyTorch Contributors. torch.optim (PyTorch documentation) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/docs/stable/optim.html">https://docs.pytorch.org/docs/stable/optim.html</a></li>
+<li id="ref61">NVIDIA Corporation. Apex: a PyTorch extension with tools for mixed precision and distributed training (apex.optimizers) [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://github.com/NVIDIA/apex">https://github.com/NVIDIA/apex</a></li>
+<li id="ref62">Dao T. FlashAttention-2: faster attention with better parallelism and work partitioning. In: 12th International Conference on Learning Representations (ICLR 2024); 2024 May 7&ndash;11; Vienna, Austria. arXiv:2307.08691.</li>
+<li id="ref63">Shah J, Bikshandi G, Zhang Y, Thakkar V, Ramani P, Dao T. FlashAttention-3: fast and accurate attention with asynchrony and low-precision. In: Advances in Neural Information Processing Systems 37 (NeurIPS 2024); 2024 Dec 10&ndash;15; Vancouver, Canada. arXiv:2407.08608.</li>
+<li id="ref64">Han S, Mao H, Dally WJ. Deep compression: compressing deep neural networks with pruning, trained quantization and Huffman coding. In: 4th International Conference on Learning Representations (ICLR 2016); 2016 May 2&ndash;4; San Juan, Puerto Rico. arXiv:1510.00149.</li>
+<li id="ref65">Frankle J, Carbin M. The lottery ticket hypothesis: finding sparse, trainable neural networks. In: 7th International Conference on Learning Representations (ICLR 2019); 2019 May 6&ndash;9; New Orleans, LA. arXiv:1803.03635.</li>
+<li id="ref66">Hoefler T, Alistarh D, Ben-Nun T, Dryden N, Peste A. Sparsity in deep learning: pruning and growth for efficient inference and training in neural networks. J Mach Learn Res. 2021;22(241):1&ndash;124.</li>
+<li id="ref67">Mishra A, Latorre JA, Pool J, Stosic D, Stosic D, Venkatesh G, et al. Accelerating sparse deep neural networks [Preprint]. arXiv:2104.08378. 2021.</li>
+<li id="ref68">NVIDIA Corporation. cuSPARSELt documentation [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/cuda/cusparselt/">https://docs.nvidia.com/cuda/cusparselt/</a></li>
+<li id="ref69">Shazeer N, Mirhoseini A, Maziarz K, Davis A, Le Q, Hinton G, et al. Outrageously large neural networks: the sparsely-gated mixture-of-experts layer. In: 5th International Conference on Learning Representations (ICLR 2017); 2017 Apr 24&ndash;26; Toulon, France. arXiv:1701.06538.</li>
+<li id="ref70">PyTorch Contributors. Accelerating BERT with semi-structured (2:4) sparsity (PyTorch tutorial) [Internet]. San Francisco (CA): PyTorch Foundation; [cited 2026 Nov 25]. Available from: <a href="https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html">https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html</a></li>
+<li id="ref71">Zhao Y, Gu A, Varma R, Luo L, Huang CC, Xu M, et al. PyTorch FSDP: experiences on scaling fully sharded data parallel. Proc VLDB Endow. 2023;16(12):3848&ndash;60. arXiv:2304.11277.</li>
+<li id="ref72">Google. XLA: optimizing compiler for machine learning (TensorFlow guide) [Internet]. Mountain View (CA): Google; [cited 2026 Nov 25]. Available from: <a href="https://www.tensorflow.org/xla">https://www.tensorflow.org/xla</a></li>
+<li id="ref73">Google. Mixed precision (TensorFlow guide) [Internet]. Mountain View (CA): Google; [cited 2026 Nov 25]. Available from: <a href="https://www.tensorflow.org/guide/mixed_precision">https://www.tensorflow.org/guide/mixed_precision</a></li>
+<li id="ref74">ONNX Project. Open Neural Network Exchange (ONNX) [Internet]. Linux Foundation AI &amp; Data; [cited 2026 Nov 25]. Available from: <a href="https://onnx.ai/">https://onnx.ai/</a></li>
+<li id="ref75">Microsoft Corporation. ONNX Runtime execution providers [Internet]. Redmond (WA): Microsoft; [cited 2026 Nov 25]. Available from: <a href="https://onnxruntime.ai/docs/execution-providers/">https://onnxruntime.ai/docs/execution-providers/</a></li>
+<li id="ref76">Microsoft Corporation. TensorRT execution provider (ONNX Runtime documentation) [Internet]. Redmond (WA): Microsoft; [cited 2026 Nov 25]. Available from: <a href="https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html">https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html</a></li>
+<li id="ref77">NVIDIA Corporation. NVIDIA TensorRT documentation [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/index.html">https://docs.nvidia.com/deeplearning/tensorrt/latest/index.html</a></li>
+<li id="ref78">NVIDIA Corporation. TensorRT Inference Server guide, release 0.9.0 beta: model configuration (archived) [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/archives/tensorrt_inference_server_090_beta/tensorrt-inference-server-guide/docs/model_configuration.html">https://docs.nvidia.com/deeplearning/triton-inference-server/archives/tensorrt_inference_server_090_beta/tensorrt-inference-server-guide/docs/model_configuration.html</a></li>
+<li id="ref79">NVIDIA Corporation. Triton Inference Server user guide: model configuration [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html">https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html</a></li>
+<li id="ref80">NVIDIA Corporation. Triton Inference Server conceptual guide, part 2: dynamic batching and concurrent model execution [Internet]. Santa Clara (CA): NVIDIA Corporation; [cited 2026 Nov 25]. Available from: <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html">https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html</a></li>
+<li id="ref81">Yu GI, Jeong JS, Kim GW, Kim S, Chun BG. Orca: a distributed serving system for transformer-based generative models. In: 16th USENIX Symposium on Operating Systems Design and Implementation (OSDI &rsquo;22); 2022 Jul 11&ndash;13; Carlsbad, CA. Berkeley (CA): USENIX Association; 2022. p. 521&ndash;38.</li>
+<li id="ref82">Touvron H, Martin L, Stone K, Albert P, Almahairi A, Babaei Y, et al. Llama 2: open foundation and fine-tuned chat models [Preprint]. arXiv:2307.09288. 2023.</li>
+<li id="ref83">vLLM Project. vLLM documentation [Internet]. [cited 2026 Nov 25]. Available from: <a href="https://docs.vllm.ai/">https://docs.vllm.ai/</a></li>
+<li id="ref84">Gerganov G, ggml-org contributors. llama.cpp: LLM inference in C/C++ [software]. GitHub; [cited 2026 Nov 25]. Available from: <a href="https://github.com/ggml-org/llama.cpp">https://github.com/ggml-org/llama.cpp</a></li>
+<li id="ref85">ggml-org contributors. Build llama.cpp locally (docs/build.md) [Internet]. GitHub; [cited 2026 Nov 25]. Available from: <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md">https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md</a></li>
+<li id="ref86">Oh KS, Jung K. GPU implementation of neural networks. Pattern Recognit. 2004;37(6):1311&ndash;4.</li>
+</ol>
+</section>
+
+<footer class="foot"><p>GPU Programming Series &middot; Part 9 &middot; GPU Programming for Artificial Intelligence and Machine Learning. Code examples are provided for teaching purposes; validate correctness and measure performance on your own hardware.</p>
+<p>&copy; 2026 Nicholas Knapp. All rights reserved.</p>
+</footer>
+</div>
+<script src="../../../dist/js/header.js"></script>
+</body>
+</html>

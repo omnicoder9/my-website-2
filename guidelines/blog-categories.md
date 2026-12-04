@@ -6,10 +6,22 @@ When an article has multiple categories, list the most specific category first. 
 
 The blog filter visually groups related labels while keeping every label independently selectable:
 
+- **Appliances** includes the following subtopics.
+  - Refrigeration and Food Preservation
+  - Laundry Appliances
+  - Cooking Appliances
+  - Food and Beverage Preparation Appliances
+  - Cleaning Appliances
+  - Smart Appliances and Emerging Technologies
+  - Appliance Design, Manufacturing and Optimization
+  - Personal Care Appliances
+  - Water and Plumbing Appliances
+  - Heating, Venting and Air Conditioning
 - **Artificial Intelligence**: AGI, AI Agents, AI Security, AI Strategy, Machine Learning, and Physical AI.
 - **Biology**: Human Biology.
 - **Cloud**: AWS, Azure, and GCP.
 - **Engineering**: Automotive Engineering, Control Theory & Engineering, Firearms Engineering, and Power Engineering.
+- **Games** groups Poker and Chess.
 - **Math**: Calculus, Linear Algebra, and Statistics.
 - **Physics**: Foundations, Classical Mechanics, Fluid Mechanics, Thermodynamics, Statistical Mechanics, Waves and Acoustics, Electricity and Magnetism, Optics and Photonics, Special Relativity, General Relativity and Gravitation, Quantum Mechanics, Atomic Molecular and Optical Physics, Condensed Matter Physics, Nuclear Physics, Particle Physics, Quantum Field Theory, Plasma Physics, Astrophysics, Cosmology, Geophysics and Atmospheric Physics, Biophysics, Nonlinear Dynamics and Chaos, Computational Physics, Experimental Physics and Instrumentation, Applied Physics and Engineering Physics, and Quantum Information Science.
 - **Programming Languages**: C++, Go (with Gin nested beneath Go), Java, and Python.
@@ -28,6 +40,8 @@ The blog filter visually groups related labels while keeping every label indepen
 - **ASP.NET**: Articles focused on ASP.NET or ASP.NET Core application development, architecture, testing, dependency injection, and related server-side .NET practices.
 - **Android**: Native Android platform concepts, app architecture, components, lifecycle behavior, and Android-specific engineering concerns.
 - **Angular**: Angular framework topics, including architecture, performance, testing, animation, internationalization, and application structure.
+- **Appliance Design, Manufacturing and Optimization** covers how appliances are designed, assembled, tested, and improved for efficiency, reliability, and repair.
+- **Appliances** covers household machines, their design, and how they work.
 - **Applied Physics and Engineering Physics**: Physics applied to engineering design, devices, materials, manufacturing, sensing, energy, and practical technology development.
 - **Architecture**: Building architecture and architectural design, including spatial organization, materials, typologies, building programs, precedents, and the relationship between buildings, people, and sites.
 - **Astrophysics**: The physical behavior of stars, galaxies, compact objects, interstellar matter, radiation, and high-energy phenomena beyond Earth.
@@ -38,12 +52,16 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Bash**: Bash shell scripting, command-line automation, pipelines, process control, portability concerns, and operational workflows built around the Bash environment.
 - **Biology**: Living systems, cells, genetics, evolution, organisms, biological complexity, and the relationship between biological mechanisms and engineering.
 - **Biophysics**: Physical principles and quantitative methods applied to biological molecules, cells, tissues, organisms, and living systems.
+- **Biotechnology** covers the use of cells, organisms, and biological molecules in applications such as diagnostics and biomanufacturing.
 - **Business**: Business models, market structure, organizational economics, commercial strategy, cost dynamics, and how technical systems interact with firms and industries.
 - **C++**: C++ language design, standard-library facilities, memory and object models, performance, tooling, and C++-specific engineering practices.
 - **Calculus**: Limits, derivatives, integrals, series, multivariable calculus, and calculus-based analysis of continuous change.
 - **Chemistry**: Atomic and molecular structure, chemical bonding, intermolecular forces, periodic behavior, electronic structure, reactions, and the physical principles that govern matter at chemical scales.
+- **Chess** covers the rules of chess, openings, tactics, positional play, and endgames.
 - **Classical Mechanics**: Newtonian and analytical mechanics, forces, energy, momentum, rotation, oscillation, rigid bodies, and continuum motion at nonrelativistic scales.
+- **Cleaning Appliances** covers dishwashers, vacuum cleaners, carpet cleaners, and other machines for cleaning dishes and household surfaces.
 - **Cloud**: Cloud computing architecture, service models, cloud-native operations, managed infrastructure, serverless systems, hyperscaler platforms, and cloud security.
+- **Communication** covers how people convey and interpret messages in conversation, organizations, and mass media.
 - **Compilers**: Compiler construction and implementation, including parsing, intermediate representations, optimization, code generation, runtimes, toolchains, and language-processing systems.
 - **Computational Physics**: Numerical modeling, simulation, scientific computing, computational methods, and software used to solve or explore physical systems.
 - **Computer Graphics**: Rendering, visualization, geometry processing, GPU pipelines, shading, image synthesis, and the engineering of interactive or offline visual systems.
@@ -52,6 +70,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Condensed Matter Physics**: The collective behavior of solids and liquids, including electronic structure, phases, materials, superconductivity, magnetism, and nanoscale systems.
 - **Construction**: Built-environment topics, including construction methods, project delivery, building systems, site constraints, safety, estimating, and construction-sector engineering practice.
 - **Control Theory & Engineering**: Feedback systems, controller design, stability, sampled-data systems, implementation tradeoffs, and real-world control engineering.
+- **Cooking Appliances** covers ovens, cooktops, microwaves, and other appliances that heat food for cooking.
 - **Cosmology**: The origin, structure, evolution, and fate of the universe, including major cosmological theories and debates.
 - **Cryptography**: Cryptographic primitives, protocols, key management, public-key infrastructure, cryptanalysis, implementation security, and privacy-preserving computation.
 - **Cyber-Physical Systems**: Systems that tightly couple software with sensors, actuators, embedded computation, industrial control, or physical processes.
@@ -73,7 +92,9 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Fluid Mechanics**: Fluid flow, turbulence, hydraulics, Reynolds effects, open-channel behavior, and mathematical or engineering analysis of liquids and gases in motion.
 - **Foundations**: Foundational physics concepts, scientific reasoning, measurement, units, dimensions, mathematical tools, and the scope and structure of physical theory.
 - **Futurism**: Evidence-based analysis of future technologies, computing trajectories, long-range engineering trends, and the constraints that shape plausible technological change.
+- **Food and Beverage Preparation Appliances** covers mixers, blenders, food processors, coffee makers, and other appliances for preparing ingredients and drinks.
 - **Game Theory**: Strategic interaction, game classification and representation, equilibrium concepts, mathematical methods, applications, limitations, and computational or AI uses of game theory.
+- **Games** covers game rules, mechanics, design, and play across tabletop, card, and video games.
 - **GCP**: Google Cloud Platform topics, including Google Cloud architecture, IAM, managed services, Kubernetes offerings, cloud security, and provider-specific operational practice.
 - **Generative AI**: Systems that generate text, code, images, media, plans, or structured outputs, including RAG, conversational AI, foundation-model applications, and production GenAI workflows.
 - **General Relativity and Gravitation**: Spacetime geometry, gravity, Einstein's field equations, black holes, gravitational waves, and relativistic cosmological structure.
@@ -81,7 +102,9 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Gin**: The Gin web framework for Go, including routing, middleware, handlers, request binding, validation, and response handling.
 - **Git**: Git version control, branching, repository security, history rewriting, troubleshooting, collaboration workflows, and GitHub-specific repository practices.
 - **Go**: The Go programming language, including its type system, control flow, concurrency model, standard library, architecture patterns, and backend engineering practices.
+- **GPU Programming** covers writing and optimizing parallel code for graphics processing units, including kernels, thread organization, and memory access.
 - **Hardware**: Physical computing components, diagnostics, installation, devices, and the engineering realities of computer hardware.
+- **Heating, Venting and Air Conditioning** covers space heaters, heat pumps, ventilation fans, and air conditioners used to control indoor temperature and airflow.
 - **High-Performance Computing**: Accelerated, parallel, throughput-oriented, or low-level performance work involving CPUs, GPUs, memory hierarchy, numerical workloads, and performance-focused programming systems.
 - **HTML**: HTML semantics, document structure, forms, accessibility, metadata, browser parsing, and standards-based markup for the web platform.
 - **Human Biology**: Human anatomy, physiology, neuroscience, cognition, development, genetics, health, and disease at the level of the human organism.
@@ -92,6 +115,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **JavaScript**: JavaScript language behavior, browser and server-side runtimes, asynchronous programming, web platform integration, and JavaScript ecosystem engineering.
 - **Kinematics**: Motion geometry, coordinate frames, degrees of freedom, forward and inverse kinematics, pose, odometry, and trajectory geometry independent of force modeling.
 - **Kubernetes**: Kubernetes architecture, deployment patterns, orchestration behavior, and production cluster operations.
+- **Laundry Appliances** covers washing machines, clothes dryers, and other appliances for garment care.
 - **Law**: Legal systems, rights, regulation, legal institutions, compliance, and the interaction between law, technology, policy, and civic life.
 - **Learning**: How people learn, train, build skill, or structure knowledge, including educational frameworks and cognitive learning topics.
 - **Linear Algebra**: Vectors, matrices, linear transformations, vector spaces, eigenvalues, decompositions, and their mathematical or computational applications.
@@ -108,10 +132,12 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Optics and Photonics**: Geometrical and physical optics, imaging, interference, diffraction, lasers, optical materials, and photonic devices and systems.
 - **Particle Physics**: Fundamental particles and interactions, the Standard Model, accelerators, detectors, neutrinos, and physics beyond the Standard Model.
 - **Pentesting**: Offensive security assessment methods, attack surface analysis, exploitation workflows, and environment-specific penetration testing practice.
+- **Personal Care Appliances** covers electric toothbrushes, shavers, hair dryers, and other appliances for grooming and hygiene.
 - **Physical AI**: Embodied intelligent systems that perceive and act in the physical world, including robotics, autonomous vehicles, learned control, sim-to-real transfer, and intelligent machines.
 - **Physics**: Physical theory and scientific topics involving mechanics, electromagnetism, thermodynamics, quantum phenomena, cosmology, and related conceptual debates.
 - **Philosophy**: Conceptual, epistemic, metaphysical, or philosophical analysis not primarily framed as ethics.
 - **Plasma Physics**: Ionized gases, collective electromagnetic behavior, plasma waves and instabilities, confinement, space plasmas, and fusion systems.
+- **Poker** covers poker variants, betting rules, hand probabilities, and strategy.
 - **Privacy**: Digital privacy, anonymity, surveillance resistance, exposure reduction, and operational privacy practices.
 - **PostgreSQL**: PostgreSQL database topics, including SQL, schema design, indexing, transactions, MVCC, WAL, administration, operations, cloud deployments, extensions, internals, and application integration.
 - **Power Engineering**: Electrical power generation, transmission, distribution, grid analysis, protection, control, planning, and the equipment that carries electrical energy at scale.
@@ -125,10 +151,12 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Quantum Mechanics**: Quantum states, observables, measurement, wavefunctions, operators, uncertainty, spin, entanglement, and nonrelativistic quantum dynamics.
 - **React**: React application development, including components, hooks, state management, rendering, performance, testing, accessibility, and ecosystem architecture.
 - **Redis**: Redis data structures, caching, persistence, messaging, coordination, architecture patterns, operational behavior, and application-framework integration.
+- **Refrigeration and Food Preservation** covers refrigerators, freezers, dehydrators, and other appliances that extend the storage life of food.
 - **Robotics**: Robots, autonomy, sensing, actuation, motion, control, and embodied intelligent systems.
 - **Security**: Defensive security topics that are not narrowly pentesting, side-channel, privacy, or sector-specific attack content.
 - **SDLC**: Software development life cycle topics such as planning, requirements, delivery stages, validation, release flow, and lifecycle discipline.
 - **Side-Channel Attacks**: Timing, power, cache, electromagnetic, or other indirect-leakage attacks that extract information from implementation behavior.
+- **Smart Appliances and Emerging Technologies** covers connected appliances, sensor-based controls, remote diagnostics, and emerging appliance technologies.
 - **Society & Civics**: Public life, institutions, citizenship, policy, and collective responsibility in relation to social or political systems.
 - **Society & Technology**: How technology interacts with culture, labor, institutions, incentives, and broader social outcomes.
 - **Software Design & Architecture**: System structure, modeling, requirements, design methods, architecture frameworks, and large-scale software organization.
@@ -142,6 +170,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Thermodynamics**: Heat, work, energy, entropy, temperature, thermodynamic laws, cycles, potentials, and equilibrium processes.
 - **Veganism**: Animal ethics, vegan advocacy, organizing, movement strategy, and analysis of systems built on animal use.
 - **Vue.js**: Vue.js application development, including components, reactivity, Composition API, state management, routing, performance, testing, and ecosystem architecture.
+- **Water and Plumbing Appliances** covers water heaters, softeners, filtration units, and household water pumps.
 - **Waves and Acoustics**: Wave propagation, superposition, resonance, dispersion, sound, vibration, acoustical systems, and wave-based measurement.
 - **Web & UI**: Frontend development, interface architecture, browser performance, styling systems, and user-interface engineering.
 - **Writing**: Writing craft, research, evidence, revision, composition workflows, and the tools and technologies writers use.
