@@ -339,6 +339,18 @@ type BlogDirectoryViewState = {
 
 const blogPosts: BlogDirectoryPost[] = [
   {
+    path: "blog-articles/society-civics/risk-and-responsibility.html",
+    publishedAt: "2026-12-05",
+    summary: "Why accountability and the warrant to act may endure as AI takes on more tasks, and what that could mean for work, retraining, and basic income.",
+    title: "Risk and Responsibility"
+  },
+  {
+    path: "blog-articles/privacy/what-does-the-signature-not-say.html",
+    publishedAt: "2026-12-05",
+    summary: "What digital credentials prove, what a signature leaves unresolved, and how selective disclosure and access controls affect identity and privacy.",
+    title: "What Does the Signature Not Say?"
+  },
+  {
     path: "blog-articles/appliances/appliance_design_manufacturing_optimization/092-electrical-functional-safety.html",
     publishedAt: "2026-12-04",
     summary: "Examine how insulation, earthing, protective devices, and independent controls protect appliance users when an electrical component fails.",
@@ -5477,6 +5489,8 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/privacy/what-does-the-signature-not-say.html": ["Privacy", "Cryptography", "Security", "Law"],
+  "blog-articles/society-civics/risk-and-responsibility.html": ["Society & Technology", "Society & Civics", "Artificial Intelligence", "Business"],
   "blog-articles/appliances/appliance_design_manufacturing_optimization/077-appliance-systems-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
   "blog-articles/appliances/appliance_design_manufacturing_optimization/078-computer-aided-design.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
   "blog-articles/appliances/appliance_design_manufacturing_optimization/079-computational-fluid-dynamics.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
