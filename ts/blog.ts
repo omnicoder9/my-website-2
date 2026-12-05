@@ -339,6 +339,12 @@ type BlogDirectoryViewState = {
 
 const blogPosts: BlogDirectoryPost[] = [
   {
+    path: "blog-articles/cryptography/ai-and-cryptography.html",
+    publishedAt: "2026-12-05",
+    summary: "A technical survey of AI’s potential to discover cryptographic attacks, the verification of recent mathematical results, and cryptography’s role in securing AI systems.",
+    title: "AI and Cryptography: Could Machines Break the Mathematics, and What Comes Next"
+  },
+  {
     path: "blog-articles/society-civics/risk-and-responsibility.html",
     publishedAt: "2026-12-05",
     summary: "Why accountability and the warrant to act may endure as AI takes on more tasks, and what that could mean for work, retraining, and basic income.",
@@ -5489,6 +5495,7 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/cryptography/ai-and-cryptography.html": ["Cryptography", "Artificial Intelligence", "AI Security", "Security"],
   "blog-articles/privacy/what-does-the-signature-not-say.html": ["Privacy", "Cryptography", "Security", "Law"],
   "blog-articles/society-civics/risk-and-responsibility.html": ["Society & Technology", "Society & Civics", "Artificial Intelligence", "Business"],
   "blog-articles/appliances/appliance_design_manufacturing_optimization/077-appliance-systems-engineering.html": ["Appliance Design, Manufacturing and Optimization", "Appliances", "Engineering"],
