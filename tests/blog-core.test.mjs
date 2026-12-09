@@ -14,10 +14,10 @@ import {
 } from "../dist/js/test-core/blog-core.js";
 
 test("blogCategoriesMatchSelection combines required and excluded labels", () => {
-  const postCategories = ["Java", "Spring", "Security"];
+  const postCategories = ["Java", "Spring", "Cyber Security"];
 
   assert.equal(blogCategoriesMatchSelection(postCategories, ["Java"], []), true);
-  assert.equal(blogCategoriesMatchSelection(postCategories, ["Java", "Security"], []), true);
+  assert.equal(blogCategoriesMatchSelection(postCategories, ["Java", "Cyber Security"], []), true);
   assert.equal(blogCategoriesMatchSelection(postCategories, ["Java"], ["Spring"]), false);
   assert.equal(blogCategoriesMatchSelection(postCategories, ["Java"], ["Python"]), true);
   assert.equal(blogCategoriesMatchSelection(postCategories, ["Python"], []), false);
@@ -53,18 +53,18 @@ test("getBlogFilenameLabel extracts the final path segment", () => {
 test("sortBlogCategoriesMostSpecificFirst moves narrow categories before catch-all categories", () => {
   assert.deepEqual(
     sortBlogCategoriesMostSpecificFirst([
-      "Programming & Software",
+      "Software Engineering",
       "Engineering",
       "Generative AI",
       "Machine Learning",
       "Data Engineering"
     ]),
-    ["Generative AI", "Data Engineering", "Machine Learning", "Programming & Software", "Engineering"]
+    ["Generative AI", "Data Engineering", "Machine Learning", "Software Engineering", "Engineering"]
   );
 
   assert.deepEqual(
-    sortBlogCategoriesMostSpecificFirst(["Security", "Society & Civics", "Pentesting", "Networks"]),
-    ["Pentesting", "Networks", "Security", "Society & Civics"]
+    sortBlogCategoriesMostSpecificFirst(["Cyber Security", "Society & Civics", "Pentesting", "Networks"]),
+    ["Pentesting", "Networks", "Cyber Security", "Society & Civics"]
   );
 
   assert.deepEqual(
@@ -78,11 +78,11 @@ test("sortBlogCategoriesMostSpecificFirst moves narrow categories before catch-a
       "FinTech",
       "Business",
       "Git",
-      "Programming & Software",
+      "Software Engineering",
       "Apache Kafka",
       "Redis"
     ]),
-    ["FinTech", "Git", "Apache Kafka", "Redis", "Finance", "Business", "Programming & Software"]
+    ["FinTech", "Git", "Apache Kafka", "Redis", "Finance", "Business", "Software Engineering"]
   );
 });
 
@@ -99,30 +99,30 @@ test("normalizeBlogDirectoryVisibleCount enforces a minimum page size", () => {
 });
 
 test("normalizeBlogDirectoryViewState keeps valid include and exclude categories", () => {
-  const allowedCategories = ["Docker", "Java", "Security", "Spring"];
+  const allowedCategories = ["Docker", "Java", "Cyber Security", "Spring"];
   const restored = normalizeBlogDirectoryViewState(
     "java\u0000security",
-    ["Java", "Security", "Unknown"],
+    ["Java", "Cyber Security", "Unknown"],
     ["Spring"],
     48,
     allowedCategories
   );
   const overlap = normalizeBlogDirectoryViewState(
     "query",
-    ["Docker", "Security"],
-    ["Security", "Unknown"],
+    ["Docker", "Cyber Security"],
+    ["Cyber Security", "Unknown"],
     3,
     allowedCategories
   );
 
   assert.deepEqual(restored, {
     excludedCategories: ["Spring"],
-    includedCategories: ["Java", "Security"],
+    includedCategories: ["Java", "Cyber Security"],
     searchTerm: "java security",
     visibleCount: 48
   });
   assert.deepEqual(overlap, {
-    excludedCategories: ["Security"],
+    excludedCategories: ["Cyber Security"],
     includedCategories: ["Docker"],
     searchTerm: "query",
     visibleCount: 24

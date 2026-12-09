@@ -21,6 +21,7 @@ const BLOG_CATEGORY_SPECIFICITY_RANKS: Record<string, number> = {
   "Earth Sciences": 20,
   "Mobile App Development": 20,
   "Operating Systems": 20,
+  Shells: 20,
   "Programming Languages": 20,
   "Artificial Intelligence": 30,
   Business: 30,
@@ -40,8 +41,8 @@ const BLOG_CATEGORY_SPECIFICITY_RANKS: Record<string, number> = {
   Veganism: 30,
   Engineering: 90,
   Philosophy: 90,
-  "Programming & Software": 90,
-  Security: 90,
+  "Software Engineering": 90,
+  "Cyber Security": 90,
   "Society & Civics": 90,
   "Society & Technology": 90
 };

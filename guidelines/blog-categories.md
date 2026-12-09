@@ -2,7 +2,7 @@
 
 This document defines the current blog categories used in the site taxonomy. Category names should match the labels in [`ts/blog.ts`](/home/nick1/repos/my-website-2/ts/blog.ts) exactly.
 
-When an article has multiple categories, list the most specific category first. Broad catch-all categories such as **Programming & Software**, **Engineering**, **Security**, **Philosophy**, **Society & Civics**, and **Society & Technology** should come after narrower framework, discipline, tool, provider, or method categories.
+When an article has multiple categories, list the most specific category first. Broad catch-all categories such as **Software Engineering**, **Engineering**, **Cyber Security**, **Philosophy**, **Society & Civics**, and **Society & Technology** should come after narrower framework, discipline, tool, provider, or method categories.
 
 The blog filter visually groups related labels while keeping every label independently selectable:
 
@@ -20,11 +20,21 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Artificial Intelligence**: AGI, AI Agents, AI Security, AI Strategy, Machine Learning, and Physical AI.
 - **Biology**: Human Biology.
 - **Cloud**: AWS, Azure, and GCP.
-- **Engineering**: Automotive Engineering, Control Theory & Engineering, Firearms Engineering, and Power Engineering.
+- **Cyber Security** groups Network Security, Pentesting, Side-Channel Attacks, and Software Security. Nmap appears under Pentesting.
+- **Dev(Sec)Ops** groups Docker and Kubernetes.
+- **Engineering** groups Automotive Engineering, Dynamic Systems, Firearms Engineering, Kinematics, Power Engineering, and Robotics.
 - **Games** groups Poker and Chess.
-- **Math**: Calculus, Linear Algebra, and Statistics.
-- **Physics**: Foundations, Classical Mechanics, Fluid Mechanics, Thermodynamics, Statistical Mechanics, Waves and Acoustics, Electricity and Magnetism, Optics and Photonics, Special Relativity, General Relativity and Gravitation, Quantum Mechanics, Atomic Molecular and Optical Physics, Condensed Matter Physics, Nuclear Physics, Particle Physics, Quantum Field Theory, Plasma Physics, Astrophysics, Cosmology, Geophysics and Atmospheric Physics, Biophysics, Nonlinear Dynamics and Chaos, Computational Physics, Experimental Physics and Instrumentation, Applied Physics and Engineering Physics, and Quantum Information Science.
-- **Programming Languages**: C++, Go (with Gin nested beneath Go), Java, and Python.
+- **Hardware** includes Side-Channel Attacks.
+- **Math** groups Calculus, Differential Equations, Linear Algebra, and Statistics.
+- **Mobile App Development** includes Android.
+- **Networks** includes Network Security.
+- **Operating Systems** includes Android and Shells. Shells groups Bash and PowerShell.
+- **Philosophy** includes Ethics, which in turn includes Veganism.
+- **Physics** groups Foundations, Classical Mechanics, Kinematics, Fluid Mechanics, Thermodynamics, Statistical Mechanics, Waves and Acoustics, Electricity and Magnetism, Optics and Photonics, Special Relativity, General Relativity and Gravitation, Quantum Mechanics, Atomic Molecular and Optical Physics, Condensed Matter Physics, Nuclear Physics, Particle Physics, Quantum Field Theory, Plasma Physics, Astrophysics, Cosmology, Geophysics and Atmospheric Physics, Biophysics, Nonlinear Dynamics and Chaos, Computational Physics, Experimental Physics and Instrumentation, Applied Physics and Engineering Physics, and Quantum Information Science.
+- **Programming Languages** groups C#, C++, Go, Java, JavaScript, and Python. ASP.NET appears under C#, Gin under Go, Spring under Java, and Django under Python.
+- **Society & Technology** includes Privacy.
+- **Software Engineering** groups Apache Kafka, Data Engineering, Git, Redis, SDLC, Software Design & Architecture, Software Design Patterns, and Software Security.
+- **Web & UI** groups HTML, JavaScript, React, Angular, and Vue.js.
 - **Writing**: Stylometry and Technical Writing.
 
 ## Categories
@@ -54,6 +64,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Biophysics**: Physical principles and quantitative methods applied to biological molecules, cells, tissues, organisms, and living systems.
 - **Biotechnology** covers the use of cells, organisms, and biological molecules in applications such as diagnostics and biomanufacturing.
 - **Business**: Business models, market structure, organizational economics, commercial strategy, cost dynamics, and how technical systems interact with firms and industries.
+- **C#** covers the language and its use in .NET development, including ASP.NET applications.
 - **C++**: C++ language design, standard-library facilities, memory and object models, performance, tooling, and C++-specific engineering practices.
 - **Calculus**: Limits, derivatives, integrals, series, multivariable calculus, and calculus-based analysis of continuous change.
 - **Chemistry**: Atomic and molecular structure, chemical bonding, intermolecular forces, periodic behavior, electronic structure, reactions, and the physical principles that govern matter at chemical scales.
@@ -142,7 +153,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **PostgreSQL**: PostgreSQL database topics, including SQL, schema design, indexing, transactions, MVCC, WAL, administration, operations, cloud deployments, extensions, internals, and application integration.
 - **Power Engineering**: Electrical power generation, transmission, distribution, grid analysis, protection, control, planning, and the equipment that carries electrical energy at scale.
 - **PowerShell**: PowerShell language and shell topics, including cmdlets, objects and pipelines, modules, remoting, automation, administration, testing, and cross-platform scripting.
-- **Programming & Software**: General programming-language, software-development, or software-industry topics that are not tied to one framework or language category.
+- **Software Engineering**: General programming-language, software-development, or software-industry topics that are not tied to one framework or language category.
 - **Programming Languages**: Articles centered on one specific programming language as a language, such as its design, ecosystem, runtime model, tradeoffs, and historical role.
 - **Python**: Python language internals, concurrency, ecosystem, idioms, and Python-specific engineering topics beyond Django alone.
 - **Quantum Computing**: Quantum information and computation, including qubits, gates, circuits, algorithms, error correction, hardware architectures, and practical limits of quantum systems.
@@ -153,8 +164,9 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Redis**: Redis data structures, caching, persistence, messaging, coordination, architecture patterns, operational behavior, and application-framework integration.
 - **Refrigeration and Food Preservation** covers refrigerators, freezers, dehydrators, and other appliances that extend the storage life of food.
 - **Robotics**: Robots, autonomy, sensing, actuation, motion, control, and embodied intelligent systems.
-- **Security**: Defensive security topics that are not narrowly pentesting, side-channel, privacy, or sector-specific attack content.
+- **Cyber Security**: Defensive security topics that are not narrowly pentesting, side-channel, privacy, or sector-specific attack content.
 - **SDLC**: Software development life cycle topics such as planning, requirements, delivery stages, validation, release flow, and lifecycle discipline.
+- **Shells** covers command interpreters, interactive command use, and shell scripting.
 - **Side-Channel Attacks**: Timing, power, cache, electromagnetic, or other indirect-leakage attacks that extract information from implementation behavior.
 - **Smart Appliances and Emerging Technologies** covers connected appliances, sensor-based controls, remote diagnostics, and emerging appliance technologies.
 - **Society & Civics**: Public life, institutions, citizenship, policy, and collective responsibility in relation to social or political systems.
