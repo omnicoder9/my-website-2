@@ -187,7 +187,7 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
   },
   {
     parent: "Artificial Intelligence",
-    children: ["AGI", "AI Agents", "AI Security", "AI Strategy", "Machine Learning", "Physical AI"]
+    children: ["AGI", "AI Agents", "AI Security", "AI Strategy", "Computer Vision", "Generative AI", "Machine Learning", "Physical AI"]
   },
   {
     parent: "Biology",
@@ -212,8 +212,10 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
   {
     parent: "Engineering",
     children: [
+      "Appliances",
       "Automotive Engineering",
       "Dynamic Systems",
+      "Electronics",
       "Firearms Engineering",
       "Kinematics",
       "Power Engineering",
@@ -341,6 +343,7 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
       "Apache Kafka",
       "Data Engineering",
       "Git",
+      "PostgreSQL",
       "Redis",
       "SDLC",
       "Software Design & Architecture",
@@ -417,6 +420,84 @@ type BlogDirectoryViewState = {
 };
 
 const blogPosts: BlogDirectoryPost[] = [
+  {
+    path: "blog-articles/veganism/animals-digital-media-representation.html",
+    publishedAt: "2026-12-10",
+    summary: "How staged rescue videos, animal attractions, and food advertising shape what audiences believe about animals, and how advocates can check and challenge those portrayals.",
+    title: "Likes, Lies and Livestock: Animals in Digital Media and the Stories We're Sold"
+  },
+  {
+    path: "blog-articles/veganism/animals-in-emergencies-conflict-disasters.html",
+    publishedAt: "2026-12-10",
+    summary: "How war, fires, and floods affect farmed animals, pets, and wildlife, and how evacuation plans and relief efforts can account for them.",
+    title: "When the World Breaks: Animals in War, Conflict and Disaster"
+  },
+  {
+    path: "blog-articles/veganism/animals-religion-tradition-ritual.html",
+    publishedAt: "2026-12-10",
+    summary: "How communities are rethinking animal use in religious ceremonies, traditional medicine, and festivals, and how advocates can work with people of faith.",
+    title: "Sacred, Traditional, Still Suffering: Animals Used in Religion, Tradition and Ritual"
+  },
+  {
+    path: "blog-articles/veganism/aquaculture-fishing-marine-exploitation.html",
+    publishedAt: "2026-12-10",
+    summary: "What research on aquatic sentience means for wild fishing and fish farming, including the effects on animals caught as bycatch.",
+    title: "Empty Oceans, Full Nets: Aquaculture, Fishing and Marine Exploitation"
+  },
+  {
+    path: "blog-articles/veganism/climate-change-and-environmental-systems.html",
+    publishedAt: "2026-12-10",
+    summary: "How livestock, manure, and feed production contribute to warming, and how heat, drought, and ocean changes affect farmed and wild animals.",
+    title: "Climate Change and Environmental Systems: How Animal Agriculture Heats the Planet and Why Animals Pay the Price"
+  },
+  {
+    path: "blog-articles/veganism/economic-exploitation-systems.html",
+    publishedAt: "2026-12-10",
+    summary: "How public subsidies shape the price of animal products, and what working conditions in farms, slaughterhouses, and fisheries reveal about who bears the costs.",
+    title: "Rigged From the Ground Up: Economic Exploitation Systems in Animal Agriculture"
+  },
+  {
+    path: "blog-articles/veganism/habitat-destruction-indirect-animal-harm.html",
+    publishedAt: "2026-12-10",
+    summary: "How pasture expansion, crop production, and agricultural runoff harm wild animals beyond the farm, and which changes could reduce that harm.",
+    title: "The Hidden Victims: Habitat Destruction and Indirect Animal Harm"
+  },
+  {
+    path: "blog-articles/veganism/language-culture-ideology.html",
+    publishedAt: "2026-12-10",
+    summary: "How food labels, everyday expressions, and inherited customs shape attitudes toward eating animals, and how advocates can approach those conversations.",
+    title: "Language, Culture, and Ideology: How Words and Habits Keep Animal Exploitation Invisible"
+  },
+  {
+    path: "blog-articles/veganism/legal-political-institutional-speciesism.html",
+    publishedAt: "2026-12-10",
+    summary: "How property law, industry exemptions, and public food purchasing shape the treatment of animals, and where advocates can press for reform.",
+    title: "Owned, Exempted, Served: Legal, Political, and Institutionalized Speciesism"
+  },
+  {
+    path: "blog-articles/veganism/wild-animal-suffering.html",
+    publishedAt: "2026-12-10",
+    summary: "When should people intervene to help wild animals facing hunger, disease, or injury? The article weighs the ethical arguments and the ecological risks.",
+    title: "Beyond Exploitation: Wild Animal Suffering and What We Owe the Animals We Don't Use"
+  },
+  {
+    path: "blog-articles/veganism/wildlife-exploitation-and-captivity.html",
+    publishedAt: "2026-12-10",
+    summary: "How the wildlife trade, captive breeding, and culling affect wild animals, and what alternatives advocates can pursue.",
+    title: "Taken, Caged, Culled: Wildlife Exploitation and Captivity"
+  },
+  {
+    path: "blog-articles/swe/Workflow-Orchestration.html",
+    publishedAt: "2026-12-09",
+    summary: "Compare what 30 workflow orchestration tools record and what each must repeat after a crash. Eight model experiments explore the costs of retries, checkpoints, and replay.",
+    title: "What Has to Run Again? Workflow orchestration compared"
+  },
+  {
+    path: "blog-articles/swe/intent-in-evidence-out.html",
+    publishedAt: "2026-12-09",
+    summary: "Follow a travel expense application from a coding agent’s sandbox through evaluation and release. See who holds deployment credentials and what evidence a reviewer gets before approving a change.",
+    title: "Intent In, Evidence Out — building an agent-first development platform"
+  },
   {
     path: "blog-articles/swe/sdlc/what-must-a-human-still-read.html",
     publishedAt: "2026-12-09",
@@ -5580,6 +5661,19 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/veganism/animals-digital-media-representation.html": ["Veganism", "Communication", "Society & Technology"],
+  "blog-articles/veganism/animals-in-emergencies-conflict-disasters.html": ["Veganism", "Society & Civics"],
+  "blog-articles/veganism/animals-religion-tradition-ritual.html": ["Veganism", "Ethics", "Society & Civics"],
+  "blog-articles/veganism/aquaculture-fishing-marine-exploitation.html": ["Veganism"],
+  "blog-articles/veganism/climate-change-and-environmental-systems.html": ["Veganism", "Earth Sciences"],
+  "blog-articles/veganism/economic-exploitation-systems.html": ["Veganism", "Business", "Society & Civics"],
+  "blog-articles/veganism/habitat-destruction-indirect-animal-harm.html": ["Veganism"],
+  "blog-articles/veganism/language-culture-ideology.html": ["Veganism", "Communication"],
+  "blog-articles/veganism/legal-political-institutional-speciesism.html": ["Veganism", "Law", "Society & Civics"],
+  "blog-articles/veganism/wild-animal-suffering.html": ["Veganism", "Ethics"],
+  "blog-articles/veganism/wildlife-exploitation-and-captivity.html": ["Veganism", "Ethics"],
+  "blog-articles/swe/Workflow-Orchestration.html": ["Software Design & Architecture", "Data Engineering", "Software Engineering"],
+  "blog-articles/swe/intent-in-evidence-out.html": ["AI Agents", "SDLC", "Dev(Sec)Ops", "Software Engineering"],
   "blog-articles/swe/sdlc/what-must-a-human-still-read.html": ["AI Agents", "SDLC", "Software Engineering"],
   "blog-articles/cryptography/ai-and-cryptography.html": ["Cryptography", "Artificial Intelligence", "AI Security", "Cyber Security"],
   "blog-articles/privacy/what-does-the-signature-not-say.html": ["Privacy", "Cryptography", "Cyber Security", "Law"],

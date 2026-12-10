@@ -17,12 +17,12 @@ The blog filter visually groups related labels while keeping every label indepen
   - Personal Care Appliances
   - Water and Plumbing Appliances
   - Heating, Venting and Air Conditioning
-- **Artificial Intelligence**: AGI, AI Agents, AI Security, AI Strategy, Machine Learning, and Physical AI.
+- **Artificial Intelligence** groups AGI, AI Agents, AI Security, AI Strategy, Computer Vision, Generative AI, Machine Learning, and Physical AI.
 - **Biology**: Human Biology.
 - **Cloud**: AWS, Azure, and GCP.
 - **Cyber Security** groups Network Security, Pentesting, Side-Channel Attacks, and Software Security. Nmap appears under Pentesting.
 - **Dev(Sec)Ops** groups Docker and Kubernetes.
-- **Engineering** groups Automotive Engineering, Dynamic Systems, Firearms Engineering, Kinematics, Power Engineering, and Robotics.
+- **Engineering** groups Appliances, Automotive Engineering, Dynamic Systems, Electronics, Firearms Engineering, Kinematics, Power Engineering, and Robotics.
 - **Games** groups Poker and Chess.
 - **Hardware** includes Side-Channel Attacks.
 - **Math** groups Calculus, Differential Equations, Linear Algebra, and Statistics.
@@ -33,7 +33,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Physics** groups Foundations, Classical Mechanics, Kinematics, Fluid Mechanics, Thermodynamics, Statistical Mechanics, Waves and Acoustics, Electricity and Magnetism, Optics and Photonics, Special Relativity, General Relativity and Gravitation, Quantum Mechanics, Atomic Molecular and Optical Physics, Condensed Matter Physics, Nuclear Physics, Particle Physics, Quantum Field Theory, Plasma Physics, Astrophysics, Cosmology, Geophysics and Atmospheric Physics, Biophysics, Nonlinear Dynamics and Chaos, Computational Physics, Experimental Physics and Instrumentation, Applied Physics and Engineering Physics, and Quantum Information Science.
 - **Programming Languages** groups C#, C++, Go, Java, JavaScript, and Python. ASP.NET appears under C#, Gin under Go, Spring under Java, and Django under Python.
 - **Society & Technology** includes Privacy.
-- **Software Engineering** groups Apache Kafka, Data Engineering, Git, Redis, SDLC, Software Design & Architecture, Software Design Patterns, and Software Security.
+- **Software Engineering** groups Apache Kafka, Data Engineering, Git, PostgreSQL, Redis, SDLC, Software Design & Architecture, Software Design Patterns, and Software Security.
 - **Web & UI** groups HTML, JavaScript, React, Angular, and Vue.js.
 - **Writing**: Stylometry and Technical Writing.
 
