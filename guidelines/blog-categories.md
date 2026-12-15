@@ -4,8 +4,9 @@ This document defines the current blog categories used in the site taxonomy. Cat
 
 When an article has multiple categories, list the most specific category first. Broad catch-all categories such as **Software Engineering**, **Engineering**, **Cyber Security**, **Philosophy**, **Society & Civics**, and **Society & Technology** should come after narrower framework, discipline, tool, provider, or method categories.
 
-The blog filter visually groups related labels while keeping every label independently selectable:
+The blog labels each article with its folder categories and any topics assigned to it individually. It also includes every parent of those labels in the dropdown, including parents on multiple branches. For example, a Veganism article also carries Ethics and Philosophy. Article cards, counts, and both filters use these labels.
 
+- **Algorithms → Robotics** and **Engineering → Robotics → Algorithms** both select the **Robotics Algorithms** label.
 - **Appliances** includes the following subtopics.
   - Refrigeration and Food Preservation
   - Laundry Appliances
@@ -18,6 +19,7 @@ The blog filter visually groups related labels while keeping every label indepen
   - Water and Plumbing Appliances
   - Heating, Venting and Air Conditioning
 - **Artificial Intelligence** groups AGI, AI Agents, AI Security, AI Strategy, Computer Vision, Generative AI, Machine Learning, and Physical AI.
+  - **AGI** includes **AGI Research Program**.
 - **Biology**: Human Biology.
 - **Cloud**: AWS, Azure, and GCP.
 - **Cyber Security** groups Network Security, Pentesting, Side-Channel Attacks, and Software Security. Nmap appears under Pentesting.
@@ -37,9 +39,20 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Web & UI** groups HTML, JavaScript, React, Angular, and Vue.js.
 - **Writing**: Stylometry and Technical Writing.
 
+- **Foundations of Appliance Engineering** groups the core engineering disciplines used to design household appliances.
+
 ## Categories
 
 - **AGI**: Artificial general intelligence topics, including generality, transfer, cognitive capability scope, architectures, evaluation, and philosophical or technical questions specific to AGI.
+- **AGI Research Program** groups articles on the program and its research topics.
+  - **Introduction to the Research Program** describes the program’s aims, scope, and guiding questions.
+  - **Foundations of Intelligence** explores what it means for a system to learn, reason, and generalize.
+  - **Problem Formulation and Optimization** covers how researchers specify objectives and constraints and choose methods to solve the resulting problems.
+  - **AGI Architectures and Agency** covers how systems organize memory, planning, and action to pursue goals.
+  - **AGI Alignment and Safety** examines how systems can follow human intentions and avoid harmful behavior.
+  - **Control, Verification, and Evaluation** covers methods for constraining behavior, verifying system properties, and testing capabilities.
+  - **Governance and Societal Implications** examines oversight of AGI research and its effects on people and institutions.
+  - **Research Applications and Case Studies** covers specific applications, experiments, and lessons from putting research into practice.
 - **Machine Learning**: Core artificial intelligence and machine learning topics, including model design, training, evaluation, inference, and applied ML systems.
 - **AI Agents**: Agent-based AI systems that use tools, workflows, memory, orchestration, multi-step reasoning, or protocol-driven integration.
 - **AI Security**: Security issues specific to AI and machine-learning systems, including model abuse, adversarial attacks, agent risk, governance controls, and defensive architecture around AI deployments.
@@ -164,6 +177,7 @@ The blog filter visually groups related labels while keeping every label indepen
 - **Redis**: Redis data structures, caching, persistence, messaging, coordination, architecture patterns, operational behavior, and application-framework integration.
 - **Refrigeration and Food Preservation** covers refrigerators, freezers, dehydrators, and other appliances that extend the storage life of food.
 - **Robotics**: Robots, autonomy, sensing, actuation, motion, control, and embodied intelligent systems.
+- **Robotics Algorithms** covers computational methods for robot perception, localization, mapping, navigation, and control.
 - **Cyber Security**: Defensive security topics that are not narrowly pentesting, side-channel, privacy, or sector-specific attack content.
 - **SDLC**: Software development life cycle topics such as planning, requirements, delivery stages, validation, release flow, and lifecycle discipline.
 - **Shells** covers command interpreters, interactive command use, and shell scripting.

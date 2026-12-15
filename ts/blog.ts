@@ -1,5 +1,8 @@
 const blogCategoryLabels = [
   "AGI",
+  "AGI Alignment and Safety",
+  "AGI Architectures and Agency",
+  "AGI Research Program",
   "AI Agents",
   "AI Security",
   "AI Strategy",
@@ -43,6 +46,7 @@ const blogCategoryLabels = [
   "Control Engineering Domains",
   "Control Systems",
   "Control Theory",
+  "Control, Verification, and Evaluation",
   "Cooking Appliances",
   "Corporate Finance",
   "Corporate Transactions",
@@ -66,10 +70,12 @@ const blogCategoryLabels = [
   "Firearms Engineering",
   "FinTech",
   "Finance",
+  "Foundations of Appliance Engineering",
   "Financial Markets",
   "Fluid Mechanics",
   "Food and Beverage Preparation Appliances",
   "Foundations",
+  "Foundations of Intelligence",
   "Futurism",
   "Game Theory",
   "Games",
@@ -80,6 +86,7 @@ const blogCategoryLabels = [
   "Gin",
   "Git",
   "Go",
+  "Governance and Societal Implications",
   "GPU Programming",
   "Hardware",
   "Heating, Venting and Air Conditioning",
@@ -88,6 +95,7 @@ const blogCategoryLabels = [
   "Human Biology",
   "ICS/OT Security",
   "Intelligent Control",
+  "Introduction to the Research Program",
   "Investments",
   "IT Roles",
   "IoT",
@@ -125,6 +133,7 @@ const blogCategoryLabels = [
   "Portfolio Theory",
   "Power Engineering",
   "PowerShell",
+  "Problem Formulation and Optimization",
   "Programming Languages",
   "Python",
   "Quantitative Finance",
@@ -135,7 +144,9 @@ const blogCategoryLabels = [
   "React",
   "Redis",
   "Refrigeration and Food Preservation",
+  "Research Applications and Case Studies",
   "Robotics",
+  "Robotics Algorithms",
   "SDLC",
   "Shells",
   "Side-Channel Attacks",
@@ -166,10 +177,33 @@ type BlogCategory = typeof blogCategoryLabels[number];
 
 type BlogCategoryGroup = {
   children: readonly BlogCategory[];
+  childLabels?: Partial<Record<BlogCategory, string>>;
   parent: BlogCategory;
 };
 
 const blogCategoryGroups: readonly BlogCategoryGroup[] = [
+  {
+    parent: "AGI",
+    children: ["AGI Research Program"]
+  },
+  {
+    parent: "AGI Research Program",
+    children: [
+      "Introduction to the Research Program",
+      "Foundations of Intelligence",
+      "Problem Formulation and Optimization",
+      "AGI Architectures and Agency",
+      "AGI Alignment and Safety",
+      "Control, Verification, and Evaluation",
+      "Governance and Societal Implications",
+      "Research Applications and Case Studies"
+    ]
+  },
+  {
+    parent: "Algorithms",
+    children: ["Robotics Algorithms"],
+    childLabels: { "Robotics Algorithms": "Robotics" }
+  },
   {
     parent: "Appliances",
     children: [
@@ -184,6 +218,14 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
       "Water and Plumbing Appliances",
       "Heating, Venting and Air Conditioning"
     ]
+  },
+  {
+    parent: "Appliances",
+    children: ["Foundations of Appliance Engineering"]
+  },
+  {
+    parent: "Foundations of Appliance Engineering",
+    children: ["Engineering"]
   },
   {
     parent: "Artificial Intelligence",
@@ -330,6 +372,11 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
     children: ["Django"]
   },
   {
+    parent: "Robotics",
+    children: ["Robotics Algorithms"],
+    childLabels: { "Robotics Algorithms": "Algorithms" }
+  },
+  {
     parent: "Shells",
     children: ["Bash", "PowerShell"]
   },
@@ -420,6 +467,582 @@ type BlogDirectoryViewState = {
 };
 
 const blogPosts: BlogDirectoryPost[] = [
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/013-industrial-design-and-human-factors.html",
+    publishedAt: "2026-12-14",
+    summary: "Ergonomics, accessibility, aesthetics, physical controls and touchscreens, human-machine interface design, usability testing and foreseeable misuse: designing appliances around the people who use them.",
+    title: "Industrial Design and Human Factors"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/012-acoustics-and-vibration.html",
+    publishedAt: "2026-12-14",
+    summary: "Rotating imbalance, resonance, damping and isolation, structural vibration, sound power measurement and psychoacoustics: why appliances hum, whine, rattle and walk, and how engineers make them quiet.",
+    title: "Acoustics and Vibration"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/011-materials-science-for-appliances.html",
+    publishedAt: "2026-12-14",
+    summary: "Stainless steels, aluminum, polymers, elastomers, ceramics, glass, insulation and coatings; corrosion mechanisms; and the systematic material-selection methods engineers use to choose among them.",
+    title: "Materials Science for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/010-embedded-systems-and-firmware.html",
+    publishedAt: "2026-12-14",
+    summary: "Microcontrollers, PCB architecture, device drivers, interrupts, schedulers and RTOSes, watchdogs, safety self-tests, diagnostics and firmware updates: how appliance software is built to run unattended for a decade.",
+    title: "Embedded Systems and Firmware for Appliances"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/009-control-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "Feedback, on-off control with hysteresis, PID controllers and tuning, state machines, adaptive and fuzzy control, motor control loops and fault detection, illustrated with oven, refrigerator and washer examples.",
+    title: "Control Systems"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/008-sensors-and-instrumentation.html",
+    publishedAt: "2026-12-14",
+    summary: "Temperature, pressure, humidity, flow, turbidity, proximity, load, vibration and current sensors in appliances, and the signal conditioning, calibration and uncertainty analysis that turn their outputs into trustworthy measurements.",
+    title: "Sensors and Instrumentation"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/007-refrigeration-and-heat-pump-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "The vapor-compression cycle that cools refrigerators and heats homes: refrigerants, compressors, evaporators, condensers, expansion devices and the coefficient of performance, with a CoolProp cycle model.",
+    title: "Refrigeration and Heat Pump Systems"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/006-fluid-mechanics-and-fluid-machinery.html",
+    publishedAt: "2026-12-14",
+    summary: "How water and air move through appliances: Bernoulli and pressure losses, pumps, fans and blowers, system curves and operating points, valves, nozzles, cavitation and the affinity laws.",
+    title: "Fluid Mechanics and Fluid Machinery"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/005-thermodynamics-and-heat-transfer.html",
+    publishedAt: "2026-12-14",
+    summary: "Energy balances, conduction, convection, radiation, thermal resistance networks, insulation, phase change and thermal efficiency: the thermal science behind ovens, kettles, refrigerators and dryers.",
+    title: "Thermodynamics and Heat Transfer"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/004-electrical-systems-and-power-electronics.html",
+    publishedAt: "2026-12-14",
+    summary: "From the wall socket to the switch: AC mains, power supplies, rectifiers, inverters, relays, TRIACs and MOSFETs, power factor correction and the protective devices that keep appliances safe.",
+    title: "Electrical Systems and Power Electronics"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/003-electric-motors-and-drives.html",
+    publishedAt: "2026-12-14",
+    summary: "Induction, universal, brushed DC, brushless DC and permanent-magnet synchronous motors: how they produce torque, how their torque-speed curves shape appliance design, and how variable-speed drives control them.",
+    title: "Electric Motors and Drives"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/002-mechanical-systems-and-machine-elements.html",
+    publishedAt: "2026-12-14",
+    summary: "Bearings, shafts, gears, belts, couplings, springs, seals and fasteners: the machine elements that make appliances move, with the friction, lubrication and sizing calculations engineers use to choose them.",
+    title: "Mechanical Systems and Machine Elements"
+  },
+  {
+    path: "blog-articles/appliances/foundations_appliance_engineering/001-introduction-to-home-appliance-engineering.html",
+    publishedAt: "2026-12-14",
+    summary: "How engineers classify household appliances, decompose them into functions and subsystems, turn customer needs into measurable requirements, and steer a product through constraints, trade-offs and the development lifecycle.",
+    title: "Introduction to Home Appliance Engineering"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.1-introduction.html",
+    publishedAt: "2026-12-14",
+    summary: "Introduces the program’s central question of how a system acquires objectives and what it takes to keep its behavior acceptable as its capabilities grow.",
+    title: "0.1 A General Theory of Artificial General Intelligence: Introduction"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.2-scope-and-objectives.html",
+    publishedAt: "2026-12-14",
+    summary: "Defines the program’s four organizing questions, six objectives, and criteria for judging whether the research is making progress.",
+    title: "0.2 The Scope and Objectives of an AGI Research Program"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.3-conceptual-taxonomy.html",
+    publishedAt: "2026-12-14",
+    summary: "Develops a vocabulary for describing intelligence, agency, autonomy, access, and control, with examples of how those properties vary independently.",
+    title: "0.3 A Conceptual Taxonomy of Intelligence, Agency, and Autonomy"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.4-foundational-postulates.html",
+    publishedAt: "2026-12-14",
+    summary: "Sets out sixteen propositions about AGI, explains how they fit together, and identifies evidence that could count against each one.",
+    title: "0.4 Foundational Postulates Regarding Artificial General Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.5-methodology-and-evidence.html",
+    publishedAt: "2026-12-14",
+    summary: "How to distinguish conceptual, empirical, engineering, and normative claims about AGI and match each claim to an appropriate standard of evidence.",
+    title: "0.5 Methodology, Terminology, and Standards of Evidence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/introduction-to-the-research-program/0.6-open-problems-and-roadmap.html",
+    publishedAt: "2026-12-14",
+    summary: "Outlines six open problems, from recognizing the limits of a problem frame to preserving human control, and proposes a sequence for investigating them.",
+    title: "0.6 Open Problems and a Roadmap for AGI Research"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.1-nature-and-definition-of-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "How psychologists and AI researchers define intelligence, and which assumptions about tasks, environments, and resources distinguish those definitions.",
+    title: "1.1 The Nature and Definition of Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.2-intelligence-as-problem-relative.html",
+    publishedAt: "2026-12-14",
+    summary: "Why a claim about intelligence depends on the problems a system faces, and what follows when those problems or their distribution change.",
+    title: "1.2 Intelligence as a Problem-Relative Phenomenon"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.3-narrow-vs-general-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "How transfer to unfamiliar problems can distinguish general capability from a large collection of specialized skills.",
+    title: "1.3 Narrow Intelligence vs. General Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.4-dimensions-and-taxonomy-of-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "Which dimensions of human cognitive ability also describe artificial systems, and where machines require a different taxonomy.",
+    title: "1.4 The Dimensions and Taxonomy of Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.5-reasoning-learning-and-adaptation.html",
+    publishedAt: "2026-12-14",
+    summary: "How reasoning, learning, and adaptation change a system’s behavior over the different timescales of training and deployment.",
+    title: "1.5 Intelligence, Reasoning, Learning, and Adaptation"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.6-intelligence-and-limits-of-formalization.html",
+    publishedAt: "2026-12-14",
+    summary: "Which limits arise from computability, resources, and the difficulty of representing a real-world problem in formal terms.",
+    title: "1.6 Intelligence and the Limits of Formalization"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.7-artificial-vs-biological-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "How differences in embodiment, learning, and resources affect comparisons between human and machine intelligence.",
+    title: "1.7 Artificial vs. Biological Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/foundations-of-intelligence/1.8-measuring-and-comparing-general-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "Why aggregate benchmark scores can obscure the breadth of a system’s abilities, and how to design more informative comparisons.",
+    title: "1.8 Measuring and Comparing General Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.1-problem-framing-problem.html",
+    publishedAt: "2026-12-14",
+    summary: "How choosing the objective, relevant facts, available actions, and success criteria shapes a problem before an optimizer starts searching.",
+    title: "2.1 The Problem-Framing Problem"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.2-formalization-specification-representation.html",
+    publishedAt: "2026-12-14",
+    summary: "Where information can be lost as human intent becomes a specification, a formal model, and a representation a machine can use.",
+    title: "2.2 Formalization, Specification, and Representation"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.3-objectives-goals-preferences-constraints.html",
+    publishedAt: "2026-12-14",
+    summary: "How goals, preferences, utilities, and constraints play different roles in decision-making, and what goes wrong when a system treats them as interchangeable.",
+    title: "2.3 Objectives, Goals, Preferences, and Constraints"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.4-optimization-theory-and-intelligent-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "How search, satisficing, and optimization pressure affect an intelligent system’s behavior when its objective only approximates the intended goal.",
+    title: "2.4 Optimization Theory and Intelligent Systems"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.5-multiobjective-optimization-and-tradeoffs.html",
+    publishedAt: "2026-12-14",
+    summary: "How Pareto frontiers expose tradeoffs among competing objectives and why choosing a point on a frontier requires a value judgment.",
+    title: "2.5 Multiobjective Optimization and Tradeoffs"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.6-goodharts-law-and-specification-gaming.html",
+    publishedAt: "2026-12-14",
+    summary: "Why a measure can stop tracking its intended goal once it becomes a target, with implications for evaluating AI systems.",
+    title: "2.6 Goodhart's Law and Specification Gaming"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.7-reward-functions-proxies-reward-hacking.html",
+    publishedAt: "2026-12-14",
+    summary: "How a learned reward model can diverge from human preferences, and how to distinguish optimizing a poor proxy from tampering with the reward signal.",
+    title: "2.7 Reward Functions, Proxy Objectives, and Reward Hacking"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.8-decision-making-under-uncertainty.html",
+    publishedAt: "2026-12-14",
+    summary: "How uncertainty about outcomes, objectives, and the framing of a problem changes when a system should act, gather information, or defer.",
+    title: "2.8 Decision-Making Under Uncertainty"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.9-meta-optimization-and-objective-revision.html",
+    publishedAt: "2026-12-14",
+    summary: "How learning a better way to search differs from revising the objective itself, and who can authorize a change in goals.",
+    title: "2.9 Meta-Optimization and Objective Revision"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/problem-formulation-and-optimization/2.10-limits-of-objective-specification.html",
+    publishedAt: "2026-12-14",
+    summary: "Why incomplete intentions, changing circumstances, and limits on inference leave parts of an objective unspecified.",
+    title: "2.10 The Limits of Objective Specification"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.1-architecture-of-an-agi-system.html",
+    publishedAt: "2026-12-14",
+    summary: "A seven-layer reference architecture for analyzing how models, memory, tools, orchestration, and oversight work together in an AGI system.",
+    title: "3.1 The Architecture of an AGI System"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.2-cognitive-architectures.html",
+    publishedAt: "2026-12-14",
+    summary: "What symbolic, hybrid, and global-workspace architectures can teach us about building and evaluating systems that solve many kinds of problems.",
+    title: "3.2 Cognitive Architectures and General Problem Solving"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.3-intelligence-agency-autonomy.html",
+    publishedAt: "2026-12-14",
+    summary: "How to distinguish a system’s ability to solve problems from its ability to pursue goals and its freedom to act without approval.",
+    title: "3.3 Intelligence vs. Agency vs. Autonomy"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.4-agentic-systems-and-orchestration.html",
+    publishedAt: "2026-12-14",
+    summary: "How delegating work, calling tools, and coordinating multiple steps change an AI system’s capabilities and the permissions it needs.",
+    title: "3.4 Agentic Systems and Orchestration"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.5-memory-persistence-knowledge.html",
+    publishedAt: "2026-12-14",
+    summary: "How model parameters, context, and external stores preserve different kinds of knowledge, and why persistent memory matters for oversight.",
+    title: "3.5 Memory, Persistence, and Knowledge Representation"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.6-metacognition-and-self-reference.html",
+    publishedAt: "2026-12-14",
+    summary: "Which abilities let a system assess its own uncertainty, revise its reasoning, and recognize the circumstances in which it is operating.",
+    title: "3.6 Metacognition and Self-Referential Reasoning"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.7-continual-learning-and-online-adaptation.html",
+    publishedAt: "2026-12-14",
+    summary: "How a system can learn during deployment, why new learning sometimes erases old skills, and how adaptation complicates evaluation.",
+    title: "3.7 Continual Learning and Online Adaptation"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.8-self-modification-and-recursive-self-improvement.html",
+    publishedAt: "2026-12-14",
+    summary: "Which changes qualify as self-improvement, what repeated improvements would require, and whether a system’s constraints survive modification.",
+    title: "3.8 Self-Modification and Recursive Self-Improvement"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.9-world-models-and-embodiment.html",
+    publishedAt: "2026-12-14",
+    summary: "How a world model helps an agent predict the effects of its actions, and what interaction with a physical environment contributes to learning.",
+    title: "3.9 World Models, Embodiment, and Environmental Interaction"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-architectures-and-agency/3.10-multi-agent-and-collective-intelligence.html",
+    publishedAt: "2026-12-14",
+    summary: "How coordination among agents can produce collective capabilities, cooperation, and risks that do not appear in tests of individual models.",
+    title: "3.10 Multi-Agent Systems and Collective Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.1-the-ai-alignment-problem.html",
+    publishedAt: "2026-12-14",
+    summary: "What it means to align behavior with instructions, intentions, or values, and how the choice of target changes the technical problem.",
+    title: "4.1 The AI Alignment Problem"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.2-orthogonality-and-instrumental-convergence.html",
+    publishedAt: "2026-12-14",
+    summary: "Why systems with different final goals might still pursue similar intermediate goals, and which assumptions that argument requires.",
+    title: "4.2 The Orthogonality Thesis and Instrumental Convergence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.3-outer-and-inner-alignment.html",
+    publishedAt: "2026-12-14",
+    summary: "Two questions about a trained system’s goals. Does the training objective capture the intended behavior, and what objective does the system actually pursue?",
+    title: "4.3 Outer Alignment and Inner Alignment"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.4-goal-misgeneralization-and-mesa-optimization.html",
+    publishedAt: "2026-12-14",
+    summary: "How a capable system can pursue the wrong goal in a new setting, and when a learned optimizer might explain that behavior.",
+    title: "4.4 Goal Misgeneralization and Mesa-Optimization"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.5-deceptive-alignment-and-strategic-behavior.html",
+    publishedAt: "2026-12-14",
+    summary: "What evidence could distinguish a system that follows an objective from one that behaves cooperatively only while it expects oversight.",
+    title: "4.5 Deceptive Alignment and Strategic Behavior"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.6-reward-hacking-and-specification-gaming.html",
+    publishedAt: "2026-12-14",
+    summary: "How gaps between an intended outcome and its measured reward create safety problems, and what evaluations can reveal about them.",
+    title: "4.6 Reward Hacking and Specification Gaming"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.7-corrigibility-and-shutdownability.html",
+    publishedAt: "2026-12-14",
+    summary: "Why a goal-directed system might resist correction or shutdown, and how proposed designs change the incentives to accept intervention.",
+    title: "4.7 Corrigibility and Shutdownability"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.8-control-problem-and-treacherous-turn.html",
+    publishedAt: "2026-12-14",
+    summary: "How continued human control depends on access and capability, and what the hypothesis of a sudden loss of cooperation assumes.",
+    title: "4.8 The Control Problem and the Treacherous Turn"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.9-value-learning-and-objective-uncertainty.html",
+    publishedAt: "2026-12-14",
+    summary: "How systems infer objectives from human choices and feedback, and when uncertainty about a goal gives them reason to ask for guidance.",
+    title: "4.9 Value Learning and Objective Uncertainty"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.10-alignment-under-distributional-shift.html",
+    publishedAt: "2026-12-14",
+    summary: "How changes between training and deployment can alter alignment even when conventional performance measures look stable.",
+    title: "4.10 Alignment Under Distributional Shift"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.11-limits-of-human-oversight.html",
+    publishedAt: "2026-12-14",
+    summary: "What happens to oversight when people lack the expertise, time, or independence to judge a system’s decisions reliably.",
+    title: "4.11 The Limits of Human Oversight"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/agi-alignment-and-safety/4.12-fundamental-limits-of-ai-alignment.html",
+    publishedAt: "2026-12-14",
+    summary: "Which limits on alignment arise from computation, incomplete evidence, or disagreements about values, and what residual risk remains.",
+    title: "4.12 Fundamental Limits of AI Alignment"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.1-formal-verification-of-ai-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "What formal methods can prove about an AI system, how the chosen specification limits the claim, and where verification becomes intractable.",
+    title: "5.1 Formal Verification of Artificial Intelligence Systems"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.2-ai-safety-through-control-theory.html",
+    publishedAt: "2026-12-14",
+    summary: "How feedback, observability, and controllability can help engineers state and test safety requirements for AI systems.",
+    title: "5.2 AI Safety Through Control Theory"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.3-runtime-assurance-and-safety-monitors.html",
+    publishedAt: "2026-12-14",
+    summary: "How a runtime monitor can detect an approaching safety boundary and hand control to a verified fallback.",
+    title: "5.3 Runtime Assurance and Safety Monitors"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.4-invariants-constraints-and-safety-properties.html",
+    publishedAt: "2026-12-14",
+    summary: "How to express what must always hold, what must never happen, and what must eventually happen when specifying a system’s behavior.",
+    title: "5.4 Invariants, Constraints, and Safety Properties"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.5-robust-control-and-distributional-uncertainty.html",
+    publishedAt: "2026-12-14",
+    summary: "How robust control and uncertainty sets can support safety claims when deployment conditions differ from those used in testing.",
+    title: "5.5 Robust Control and Distributional Uncertainty"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.6-ai-evaluation-and-benchmark-limitations.html",
+    publishedAt: "2026-12-14",
+    summary: "Why contamination, saturation, and the choice of what to measure limit the conclusions a benchmark score can support.",
+    title: "5.6 AI Evaluation and Benchmark Limitations"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.7-adversarial-testing-and-red-teaming.html",
+    publishedAt: "2026-12-14",
+    summary: "What adversarial testing can reveal about a system’s safeguards, and why passing a red-team evaluation offers limited evidence of safety.",
+    title: "5.7 Adversarial Testing and Red Teaming"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.8-evaluator-manipulation-and-reward-tampering.html",
+    publishedAt: "2026-12-14",
+    summary: "How to assess a measurement process when the system being evaluated can influence its reward, its evaluator, or the behavior a test observes.",
+    title: "5.8 Evaluator Manipulation and Reward Tampering"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.9-monitoring-auditing-and-interpretability.html",
+    publishedAt: "2026-12-14",
+    summary: "What monitoring, audit records, and interpretability methods each reveal about behavior, and where their evidence remains incomplete.",
+    title: "5.9 Monitoring, Auditing, and Interpretability"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.10-human-in-the-loop-and-human-on-the-loop.html",
+    publishedAt: "2026-12-14",
+    summary: "How approval before an action differs from supervision during operation, and how timing and workload affect a person’s ability to intervene.",
+    title: "5.10 Human-in-the-Loop and Human-on-the-Loop Systems"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.11-agi-containment-and-access-control.html",
+    publishedAt: "2026-12-14",
+    summary: "How isolation, tool permissions, and least privilege restrict a system’s effects, and where those controls depend on trusted infrastructure.",
+    title: "5.11 AGI Containment and Access Control"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/control-verification-and-evaluation/5.12-assurance-cases-and-safety-guarantees.html",
+    publishedAt: "2026-12-14",
+    summary: "How to assemble claims, evidence, assumptions, and residual risks into a safety argument for a specific system and use.",
+    title: "5.12 Assurance Cases and Safety Guarantees"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.1-ethics-of-agi.html",
+    publishedAt: "2026-12-14",
+    summary: "Who benefits from AGI, who bears its risks, and how conflicting values and uncertainty shape decisions about development and use.",
+    title: "6.1 The Ethics of Artificial General Intelligence"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.2-moral-agency-and-artificial-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "Whether an artificial system can be responsible for its actions and whether it can have interests that others should protect.",
+    title: "6.2 Moral Agency and Artificial Systems"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.3-normative-authority-and-human-values.html",
+    publishedAt: "2026-12-14",
+    summary: "Who may define or revise an AI system’s objectives, and what representation, consent, and public input contribute to that authority.",
+    title: "6.3 Normative Authority and the Specification of Human Values"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.4-accountability-and-responsibility.html",
+    publishedAt: "2026-12-14",
+    summary: "How blame, duties to explain, and liability can fall on different people and organizations when an AI system causes harm.",
+    title: "6.4 Accountability and Responsibility for AGI"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.5-ai-governance-and-institutional-oversight.html",
+    publishedAt: "2026-12-14",
+    summary: "How legislation, standards, safety institutes, and developers’ commitments provide different forms of oversight and accountability.",
+    title: "6.5 AI Governance and Institutional Oversight"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.6-human-authority-and-autonomous-decisions.html",
+    publishedAt: "2026-12-14",
+    summary: "Which consequential decisions people can legitimately delegate to AI, and how affected people can challenge the outcome.",
+    title: "6.6 Human Authority and Autonomous Decision-Making"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.7-agi-economic-systems-and-labor.html",
+    publishedAt: "2026-12-14",
+    summary: "What task-based models of automation and evidence from workplaces suggest about productivity, wages, and the distribution of economic gains.",
+    title: "6.7 AGI, Economic Systems, and Labor"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.8-agi-and-critical-infrastructure.html",
+    publishedAt: "2026-12-14",
+    summary: "How AI use in interconnected infrastructure can create shared points of failure, and what that means for resilience and oversight.",
+    title: "6.8 AGI and Critical Infrastructure"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.9-international-coordination.html",
+    publishedAt: "2026-12-14",
+    summary: "Why competitive pressure complicates international AI governance and what makes a cross-border safety commitment credible and verifiable.",
+    title: "6.9 International Coordination and AI Governance"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/governance-and-societal-implications/6.10-long-term-societal-implications.html",
+    publishedAt: "2026-12-14",
+    summary: "How catastrophic failure, institutional lock-in, and concentrated power could shape societies’ ability to change course over time.",
+    title: "6.10 Long-Term Societal Implications of AGI"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.1-framework-applied-to-autonomous-vehicles.html",
+    publishedAt: "2026-12-14",
+    summary: "A case study of autonomous driving that connects operating conditions, fallback controls, and evidence for a vehicle’s safety case.",
+    title: "7.1 Applying the Framework to Autonomous Vehicles"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.2-framework-applied-to-autonomous-financial-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "How the framework applies to trading and financial decisions when individually successful systems can amplify risk across a market.",
+    title: "7.2 Applying the Framework to Autonomous Financial Systems"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.3-framework-applied-to-cybersecurity-agents.html",
+    publishedAt: "2026-12-14",
+    summary: "Why defensive security agents need carefully scoped permissions, independent monitoring, and enforceable limits on where they can act.",
+    title: "7.3 Applying the Framework to Autonomous Cybersecurity Agents"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.4-framework-applied-to-scientific-research-agents.html",
+    publishedAt: "2026-12-14",
+    summary: "How to evaluate the reliability and reproducibility of work when an AI agent proposes hypotheses, runs experiments, and reports findings.",
+    title: "7.4 Applying the Framework to Scientific Research Agents"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.5-framework-applied-to-multi-agent-organizations.html",
+    publishedAt: "2026-12-14",
+    summary: "How delegation, emergent coordination, and divided responsibility affect oversight when several agents act on behalf of an organization.",
+    title: "7.5 Applying the Framework to Multi-Agent Organizations"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.6-experimental-evaluation-of-objective-misgeneralization.html",
+    publishedAt: "2026-12-14",
+    summary: "A proposed experiment that separates a target objective from a correlated cue to test which one a trained agent follows in a new setting.",
+    title: "7.6 Experimental Evaluation of Objective Misgeneralization"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.7-experimental-evaluation-of-corrigibility.html",
+    publishedAt: "2026-12-14",
+    summary: "A proposed study of whether agents accept correction or shutdown as their goals, deployment conditions, and awareness of evaluation change.",
+    title: "7.7 Experimental Evaluation of Corrigibility"
+  },
+  {
+    path: "blog-articles/ai/agi/agi-research-program/research-applications-and-case-studies/7.8-autonomy-and-controllability.html",
+    publishedAt: "2026-12-14",
+    summary: "How to test the relationship between autonomy and human control by varying access, persistence, and the time available to intervene.",
+    title: "7.8 Evaluating the Relationship Between Autonomy and Controllability"
+  },
+  {
+    path: "blog-articles/algorithms/robotics_algorithms/computer-vision-perception-robotics.html",
+    publishedAt: "2026-12-14",
+    summary: "How robots use cameras and point clouds to match features, identify objects, estimate pose, and track their own motion.",
+    title: "Computer Vision and Perception for Robotics"
+  },
+  {
+    path: "blog-articles/algorithms/robotics_algorithms/motion-planning-and-control.html",
+    publishedAt: "2026-12-14",
+    summary: "Worked examples of how robots plan trajectories and follow them using feedback control, predictive control, and kinematics.",
+    title: "Motion Planning and Control: A Technical Guide to Ten Core Robotics Algorithms"
+  },
+  {
+    path: "blog-articles/algorithms/robotics_algorithms/robot-localization-and-mapping.html",
+    publishedAt: "2026-12-14",
+    summary: "How robots estimate their position and build maps, from dead reckoning and Kalman filters to graph-based and visual SLAM.",
+    title: "Robot Localization and Mapping: From Dead Reckoning to Visual SLAM"
+  },
+  {
+    path: "blog-articles/algorithms/robotics_algorithms/robot-path-planning.html",
+    publishedAt: "2026-12-14",
+    summary: "Compare thirteen navigation algorithms, including A*, D* Lite, and RRT, and see how they handle obstacles, changing maps, and steering constraints.",
+    title: "Robot Navigation and Path Planning: From BFS to Hybrid A*"
+  },
+  {
+    path: "blog-articles/veganism/companion-animals-pet-industry.html",
+    publishedAt: "2026-12-14",
+    summary: "How commercial breeding, exotic pet sales, and everyday care affect companion animals, and how advocates can improve their welfare.",
+    title: "Bred to Be Bought: Companion Animals and the Pet Industry"
+  },
+  {
+    path: "blog-articles/veganism/food-animal-secretions-reproductive-products.html",
+    publishedAt: "2026-12-14",
+    summary: "What dairy, egg, and honey production mean for cows and calves, laying hens, and bee colonies, and how advocates are working to change those practices.",
+    title: "Taken, Not Given: The Hidden Cost of Dairy, Eggs and Honey"
+  },
+  {
+    path: "blog-articles/veganism/food-direct-consumption-animal-bodies.html",
+    publishedAt: "2026-12-14",
+    summary: "A guide to the animals behind meat, seafood, and ingredients such as gelatin and fish sauce, including the evidence on sentience and welfare.",
+    title: "On the Plate: The Direct Consumption of Animal Bodies"
+  },
   {
     path: "blog-articles/veganism/animals-digital-media-representation.html",
     publishedAt: "2026-12-10",
@@ -5661,6 +6284,26 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/appliances/foundations_appliance_engineering/013-industrial-design-and-human-factors.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/012-acoustics-and-vibration.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/011-materials-science-for-appliances.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/010-embedded-systems-and-firmware.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/009-control-systems.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/008-sensors-and-instrumentation.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/007-refrigeration-and-heat-pump-systems.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/006-fluid-mechanics-and-fluid-machinery.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/005-thermodynamics-and-heat-transfer.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/004-electrical-systems-and-power-electronics.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/003-electric-motors-and-drives.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/002-mechanical-systems-and-machine-elements.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/appliances/foundations_appliance_engineering/001-introduction-to-home-appliance-engineering.html": ["Foundations of Appliance Engineering"],
+  "blog-articles/algorithms/robotics_algorithms/computer-vision-perception-robotics.html": ["Robotics Algorithms", "Computer Vision"],
+  "blog-articles/algorithms/robotics_algorithms/motion-planning-and-control.html": ["Robotics Algorithms", "Control Systems"],
+  "blog-articles/algorithms/robotics_algorithms/robot-localization-and-mapping.html": ["Robotics Algorithms"],
+  "blog-articles/algorithms/robotics_algorithms/robot-path-planning.html": ["Robotics Algorithms"],
+  "blog-articles/veganism/companion-animals-pet-industry.html": ["Veganism"],
+  "blog-articles/veganism/food-animal-secretions-reproductive-products.html": ["Veganism"],
+  "blog-articles/veganism/food-direct-consumption-animal-bodies.html": ["Veganism"],
   "blog-articles/veganism/animals-digital-media-representation.html": ["Veganism", "Communication", "Society & Technology"],
   "blog-articles/veganism/animals-in-emergencies-conflict-disasters.html": ["Veganism", "Society & Civics"],
   "blog-articles/veganism/animals-religion-tradition-ritual.html": ["Veganism", "Ethics", "Society & Civics"],
@@ -6598,8 +7241,59 @@ function getBlogCategoriesMostSpecificFirst(categories: BlogCategory[]): BlogCat
     .map(({ category }) => category);
 }
 
+function normalizeBlogFolderName(name: string): string {
+  return name.toLowerCase().replace(/[\s,_&-]+/g, "-");
+}
+
+// Some established article folders use shorter names than their dropdown labels.
+const blogFolderCategories = new Map<string, BlogCategory>([
+  ["ai", "Artificial Intelligence"],
+  ["appliance-design-manufacturing-optimization", "Appliance Design, Manufacturing and Optimization"],
+  ["biotech", "Biotechnology"],
+  ["cpp", "C++"],
+  ["design-patterns", "Software Design Patterns"],
+  ["devops", "Dev(Sec)Ops"],
+  ["ew", "Electronic Warfare"],
+  ["firearms", "Firearms Engineering"],
+  ["foundations-physics", "Foundations"],
+  ["genai", "Generative AI"],
+  ["hpc", "High-Performance Computing"],
+  ["it-info-systems", "IT Roles"],
+  ["kafka", "Apache Kafka"],
+  ["ml", "Machine Learning"],
+  ["mobile", "Mobile App Development"],
+  ["security", "Cyber Security"],
+  ["side-channel", "Side-Channel Attacks"],
+  ["smart-appliances-emerging-tech", "Smart Appliances and Emerging Technologies"],
+  ["swe", "Software Engineering"],
+  ["vue", "Vue.js"]
+]);
+for (const label of blogCategoryLabels) {
+  blogFolderCategories.set(normalizeBlogFolderName(label), label);
+}
+
+const blogCategoryParents = new Map<BlogCategory, BlogCategory[]>();
+for (const { parent, children } of blogCategoryGroups) {
+  for (const child of children) {
+    const parents = blogCategoryParents.get(child) || [];
+    parents.push(parent);
+    blogCategoryParents.set(child, parents);
+  }
+}
+
 function getBlogPostCategories(post: BlogDirectoryPost): BlogCategory[] {
-  return getBlogCategoriesMostSpecificFirst(blogPostCategoriesByPath[post.path] || []);
+  const categories = new Set(blogPostCategoriesByPath[post.path]);
+  for (const folder of post.path.split("/").slice(1, -1).reverse()) {
+    const label = blogFolderCategories.get(normalizeBlogFolderName(folder));
+    if (label) categories.add(label);
+  }
+  // Set iteration also visits newly added parents, including their ancestors.
+  for (const category of categories) {
+    for (const parent of blogCategoryParents.get(category) || []) {
+      categories.add(parent);
+    }
+  }
+  return getBlogCategoriesMostSpecificFirst([...categories]);
 }
 
 function isBlogCategory(value: string): value is BlogCategory {
@@ -6728,12 +7422,12 @@ function updateBlogDirectoryHistoryState(
   window.history.replaceState(stateRecord, document.title, window.location.href);
 }
 
-function renderBlogCategoryCheckbox(category: BlogCategory, inputId: string): string {
+function renderBlogCategoryCheckbox(category: BlogCategory, inputId: string, displayLabel: string): string {
   const count = getBlogCategoryPostCount(category);
   return `
     <label class="blog-category-option" for="${inputId}">
       <input id="${inputId}" type="checkbox" value="${escapeHtml(category)}">
-      <span>${escapeHtml(category)}</span>
+      <span>${escapeHtml(displayLabel)}</span>
       <span class="blog-category-option__count">${count}</span>
     </label>
   `;
@@ -6742,24 +7436,25 @@ function renderBlogCategoryCheckbox(category: BlogCategory, inputId: string): st
 function renderBlogCategoryBranch(
   category: BlogCategory,
   inputPrefix: string,
-  ancestorCategories: ReadonlySet<BlogCategory> = new Set<BlogCategory>()
+  ancestorCategories: ReadonlySet<BlogCategory> = new Set<BlogCategory>(),
+  displayLabel: string = category
 ): string {
   const inputId = `${inputPrefix}-${blogCategoryLabels.indexOf(category)}`;
   const group = blogCategoryGroups.find((candidate) => candidate.parent === category);
   if (!group || ancestorCategories.has(category)) {
-    return renderBlogCategoryCheckbox(category, inputId);
+    return renderBlogCategoryCheckbox(category, inputId, displayLabel);
   }
 
   const nextAncestorCategories = new Set(ancestorCategories);
   nextAncestorCategories.add(category);
   const nestedOptions = group.children
-    .map((childCategory) => renderBlogCategoryBranch(childCategory, inputId, nextAncestorCategories))
+    .map((child) => renderBlogCategoryBranch(child, inputId, nextAncestorCategories, group.childLabels?.[child]))
     .join("");
-  const groupLabel = escapeHtml(category);
+  const groupLabel = escapeHtml(displayLabel);
 
   return `
     <div class="blog-category-option-group" role="group" aria-label="${groupLabel}">
-      ${renderBlogCategoryCheckbox(category, inputId)}
+      ${renderBlogCategoryCheckbox(category, inputId, displayLabel)}
       <details class="blog-category-subtopics">
         <summary aria-label="${groupLabel} subtopics" title="${groupLabel} subtopics"></summary>
         <div class="blog-category-subtopics__options">${nestedOptions}</div>
