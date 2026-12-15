@@ -24,7 +24,8 @@ The blog labels each article with its folder categories and any topics assigned 
 - **Cloud**: AWS, Azure, and GCP.
 - **Cyber Security** groups Network Security, Pentesting, Side-Channel Attacks, and Software Security. Nmap appears under Pentesting.
 - **Dev(Sec)Ops** groups Docker and Kubernetes.
-- **Engineering** groups Appliances, Automotive Engineering, Dynamic Systems, Electronics, Firearms Engineering, Kinematics, Power Engineering, and Robotics.
+- **Engineering** groups Aerospace, Appliances, Automotive Engineering, Dynamic Systems, Electronics, Firearms Engineering, Kinematics, Power Engineering, and Robotics.
+- **Aerospace** includes **Aircraft Engineering**. Unmanned aerial systems are categorized under Aerospace.
 - **Games** groups Poker and Chess.
 - **Hardware** includes Side-Channel Attacks.
 - **Math** groups Calculus, Differential Equations, Linear Algebra, and Statistics.
@@ -67,6 +68,7 @@ The blog labels each article with its folder categories and any topics assigned 
 - **Appliances** covers household machines, their design, and how they work.
 - **Applied Physics and Engineering Physics**: Physics applied to engineering design, devices, materials, manufacturing, sensing, energy, and practical technology development.
 - **Architecture**: Building architecture and architectural design, including spatial organization, materials, typologies, building programs, precedents, and the relationship between buildings, people, and sites.
+- **Aerospace**: Aircraft and spacecraft engineering, including flight, propulsion, vehicle systems, and mission design.
 - **Astrophysics**: The physical behavior of stars, galaxies, compact objects, interstellar matter, radiation, and high-energy phenomena beyond Earth.
 - **Atomic Molecular and Optical Physics**: Atomic and molecular structure, light-matter interaction, spectroscopy, lasers, precision measurement, and quantum optical systems.
 - **Automotive Engineering**: Vehicle systems engineering, including vehicle dynamics, powertrain and chassis control, autonomous driving, in-vehicle networks, safety constraints, and connected-car platforms.

@@ -3,6 +3,8 @@ const blogCategoryLabels = [
   "AGI Alignment and Safety",
   "AGI Architectures and Agency",
   "AGI Research Program",
+  "Aerospace",
+  "Aircraft Engineering",
   "AI Agents",
   "AI Security",
   "AI Strategy",
@@ -207,6 +209,7 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
   {
     parent: "Appliances",
     children: [
+      "Foundations of Appliance Engineering",
       "Refrigeration and Food Preservation",
       "Laundry Appliances",
       "Cooking Appliances",
@@ -220,12 +223,12 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
     ]
   },
   {
-    parent: "Appliances",
-    children: ["Foundations of Appliance Engineering"]
+    parent: "Foundations of Appliance Engineering",
+    children: ["Appliances"]
   },
   {
-    parent: "Foundations of Appliance Engineering",
-    children: ["Engineering"]
+    parent: "Aerospace",
+    children: ["Aircraft Engineering"]
   },
   {
     parent: "Artificial Intelligence",
@@ -254,6 +257,8 @@ const blogCategoryGroups: readonly BlogCategoryGroup[] = [
   {
     parent: "Engineering",
     children: [
+      "Aerospace",
+      "Aircraft Engineering",
       "Appliances",
       "Automotive Engineering",
       "Dynamic Systems",
@@ -467,6 +472,30 @@ type BlogDirectoryViewState = {
 };
 
 const blogPosts: BlogDirectoryPost[] = [
+  {
+    path: "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-categories.html",
+    publishedAt: "2026-12-14",
+    summary: "Aircraft Categories: An Engineering Survey",
+    title: "Aircraft Categories: An Engineering Survey"
+  },
+  {
+    path: "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-design-article.html",
+    publishedAt: "2026-12-14",
+    summary: "Aircraft design is an iterative, multidisciplinary process that turns a set of mission requirements into a vehicle that can be certified, built and operated economically. This article follows the classical textbook sequence of conceptual, preliminary and detailed design, then works through the major configuration decisions (wing, fuselage, empennage and landing gear) and the quantitative core of early design: mission-based weight sizing, the constraint (matching) diagram, weight estimation and performance optimization. A notional 150-seat twin-jet transport is sized end to end with short Python programs whose output is reproduced in the text. Each section ends with exercises; solutions are hidden until opened.",
+    title: "Aircraft Design: From Concept to Detail"
+  },
+  {
+    path: "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-operations-and-maintenance.html",
+    publishedAt: "2026-12-14",
+    summary: "Aircraft Operations and Maintenance",
+    title: "Aircraft Operations and Maintenance"
+  },
+  {
+    path: "blog-articles/engineering/aerospace/unmanned-aerial-systems.html",
+    publishedAt: "2026-12-14",
+    summary: "Unmanned Aerial Systems",
+    title: "Unmanned Aerial Systems"
+  },
   {
     path: "blog-articles/appliances/foundations_appliance_engineering/013-industrial-design-and-human-factors.html",
     publishedAt: "2026-12-14",
@@ -6284,6 +6313,10 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-categories.html": ["Aircraft Engineering"],
+  "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-design-article.html": ["Aircraft Engineering"],
+  "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-operations-and-maintenance.html": ["Aircraft Engineering"],
+  "blog-articles/engineering/aerospace/unmanned-aerial-systems.html": ["Aerospace"],
   "blog-articles/appliances/foundations_appliance_engineering/013-industrial-design-and-human-factors.html": ["Foundations of Appliance Engineering"],
   "blog-articles/appliances/foundations_appliance_engineering/012-acoustics-and-vibration.html": ["Foundations of Appliance Engineering"],
   "blog-articles/appliances/foundations_appliance_engineering/011-materials-science-for-appliances.html": ["Foundations of Appliance Engineering"],
@@ -7284,6 +7317,7 @@ for (const { parent, children } of blogCategoryGroups) {
 function getBlogPostCategories(post: BlogDirectoryPost): BlogCategory[] {
   const categories = new Set(blogPostCategoriesByPath[post.path]);
   for (const folder of post.path.split("/").slice(1, -1).reverse()) {
+    if (folder === "robotics_algorithms") continue;
     const label = blogFolderCategories.get(normalizeBlogFolderName(folder));
     if (label) categories.add(label);
   }
@@ -7488,6 +7522,9 @@ function applySelectedBlogCategories(optionsElement: HTMLElement, categories: Bl
   const selected = new Set(categories);
   optionsElement.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((input) => {
     input.checked = isBlogCategory(input.value) && selected.has(input.value);
+  });
+  optionsElement.querySelectorAll<HTMLDetailsElement>("details.blog-category-subtopics").forEach((branch) => {
+    branch.open = branch.querySelector('input[type="checkbox"]:checked') !== null;
   });
 }
 
