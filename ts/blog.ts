@@ -1055,6 +1055,36 @@ const blogPosts: BlogDirectoryPost[] = [
     title: "Robot Navigation and Path Planning: From BFS to Hybrid A*"
   },
   {
+    path: "blog-articles/veganism/agriculture-beyond-food-animal-farming-system.html",
+    publishedAt: "2026-12-21",
+    summary: "How factory farms, selective breeding, live transport, and slaughter methods shape the lives of farmed animals, and where advocates can push for change.",
+    title: "Agriculture Beyond Food: Inside the Animal Farming System"
+  },
+  {
+    path: "blog-articles/veganism/clothing-skin-fur-wool-fibers.html",
+    publishedAt: "2026-12-21",
+    summary: "The animals behind leather, fur, exotic skins, wool, cashmere, angora, down, and silk, what the welfare evidence shows, and how fashion can move to alternatives.",
+    title: "Someone's Skin: Leather, Fur, Wool and the Animals We Wear"
+  },
+  {
+    path: "blog-articles/veganism/beauty-cosmetics-personal-care.html",
+    publishedAt: "2026-12-21",
+    summary: "How animal testing and animal-derived ingredients persist in cosmetics, toiletries, and household cleaners despite testing bans, and what labels leave out.",
+    title: "Beauty Without Victims: Animals in Cosmetics and Personal Care"
+  },
+  {
+    path: "blog-articles/veganism/labor-transport-working-animals.html",
+    publishedAt: "2026-12-21",
+    summary: "What the evidence says about animals used for labor, transport, and service, from carriage horses and tourist elephants to guide and police dogs.",
+    title: "Beasts of Burden: Labor, Transport, and Working Animals"
+  },
+  {
+    path: "blog-articles/veganism/index.html",
+    publishedAt: "2026-12-21",
+    summary: "An index of every article in the veganism series, grouped by theme: ethics and sentience, food, other uses of animals, the systems behind them, and vegan activism strategy.",
+    title: "Veganism Articles: Series Index"
+  },
+  {
     path: "blog-articles/veganism/companion-animals-pet-industry.html",
     publishedAt: "2026-12-14",
     summary: "How commercial breeding, exotic pet sales, and everyday care affect companion animals, and how advocates can improve their welfare.",
@@ -3815,6 +3845,12 @@ const blogPosts: BlogDirectoryPost[] = [
     title: "Who Pays, and When? — Programming language selection as a choice of cost schedule, not a choice of capability"
   },
   {
+    path: "blog-articles/philosophy/normative-institutional-theory-of-social-organization.html",
+    publishedAt: "2026-12-19",
+    summary: "An essay in social ontology, institutional economics, and jurisprudence that treats ownership, money, law, norms, liability, and trust as answers to two questions: who decides, and who absorbs the consequences.",
+    title: "Where Does the Consequence Land? — The normative and institutional theory of social organization"
+  },
+  {
     path: "blog-articles/philosophy/what-is-the-category-for.html",
     publishedAt: "2026-09-01",
     summary: "What is this category for — and what does it cost the thing being classified?",
@@ -6137,7 +6173,7 @@ const blogPosts: BlogDirectoryPost[] = [
     title: "The Knowledge Revolution: Education as the Engine of Vegan Change"
   },
   {
-    path: "blog-articles/swe/vegan-infrastructure.html",
+    path: "blog-articles/veganism/vegan-infrastructure.html",
     publishedAt: "2026-05-01",
     summary: "How apps, databases, certification systems, and product-discovery tools reduce friction and make vegan choices easier at scale.",
     title: "The Infrastructure of Choice"
@@ -6334,6 +6370,11 @@ const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
   "blog-articles/algorithms/robotics_algorithms/motion-planning-and-control.html": ["Robotics Algorithms", "Control Systems"],
   "blog-articles/algorithms/robotics_algorithms/robot-localization-and-mapping.html": ["Robotics Algorithms"],
   "blog-articles/algorithms/robotics_algorithms/robot-path-planning.html": ["Robotics Algorithms"],
+  "blog-articles/veganism/agriculture-beyond-food-animal-farming-system.html": ["Veganism"],
+  "blog-articles/veganism/clothing-skin-fur-wool-fibers.html": ["Veganism"],
+  "blog-articles/veganism/beauty-cosmetics-personal-care.html": ["Veganism"],
+  "blog-articles/veganism/labor-transport-working-animals.html": ["Veganism"],
+  "blog-articles/veganism/index.html": ["Veganism"],
   "blog-articles/veganism/companion-animals-pet-industry.html": ["Veganism"],
   "blog-articles/veganism/food-animal-secretions-reproductive-products.html": ["Veganism"],
   "blog-articles/veganism/food-direct-consumption-animal-bodies.html": ["Veganism"],
@@ -6794,6 +6835,7 @@ const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
   "blog-articles/ai/which-term-do-you-own.html": ["Artificial Intelligence", "AI Strategy", "Machine Learning", "High-Performance Computing", "Dev(Sec)Ops"],
   "blog-articles/technical-writing/technical-descriptions-and-explanations.html": ["Technical Writing", "Learning", "Philosophy", "Engineering"],
   "blog-articles/programming-languages/who-pays-and-when.html": ["Programming Languages", "Software Engineering", "Business", "Engineering"],
+  "blog-articles/philosophy/normative-institutional-theory-of-social-organization.html": ["Philosophy", "Society & Civics", "Law"],
   "blog-articles/philosophy/what-is-the-category-for.html": ["Philosophy", "Learning", "Society & Civics"],
   "blog-articles/philosophy/the-resistance-interval.html": ["Philosophy", "Learning", "Society & Civics"],
   "blog-articles/kinematics/kinematics-in-robotics.html": ["Kinematics", "Robotics", "Engineering", "Math"],
@@ -7141,7 +7183,7 @@ const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
   "blog-articles/web-ui/ui-structure-concepts.html": ["Web & UI", "Software Engineering", "Software Design & Architecture"],
   "blog-articles/veganism/vegan-activism-frmwrk.html": ["Veganism", "Society & Civics"],
   "blog-articles/veganism/vegan-education.html": ["Veganism", "Learning", "Society & Civics"],
-  "blog-articles/swe/vegan-infrastructure.html": ["Veganism", "Software Engineering", "Society & Civics"],
+  "blog-articles/veganism/vegan-infrastructure.html": ["Veganism", "Software Engineering", "Society & Civics"],
   "blog-articles/veganism/making-animal-use-obsolete.html": ["Veganism", "Engineering"],
   "blog-articles/networks/network_topologies.html": ["Networks"],
   "blog-articles/cloud/cloud-microservices-networking.html": ["Cloud", "Networks", "Software Engineering"],
