@@ -1055,6 +1055,12 @@ const blogPosts: BlogDirectoryPost[] = [
     title: "Robot Navigation and Path Planning: From BFS to Hybrid A*"
   },
   {
+    path: "blog-articles/veganism/philosophical-foundations-of-veganism.html",
+    publishedAt: "2026-12-21",
+    summary: "Why utilitarians and animal rights advocates can agree on going vegan yet disagree about painless killing and campaigns for bigger cages.",
+    title: "Why Vegan? The Philosophical Foundations of Veganism"
+  },
+  {
     path: "blog-articles/veganism/agriculture-beyond-food-animal-farming-system.html",
     publishedAt: "2026-12-21",
     summary: "How factory farms, selective breeding, live transport, and slaughter methods shape the lives of farmed animals, and where advocates can push for change.",
@@ -6370,6 +6376,7 @@ const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
   "blog-articles/algorithms/robotics_algorithms/motion-planning-and-control.html": ["Robotics Algorithms", "Control Systems"],
   "blog-articles/algorithms/robotics_algorithms/robot-localization-and-mapping.html": ["Robotics Algorithms"],
   "blog-articles/algorithms/robotics_algorithms/robot-path-planning.html": ["Robotics Algorithms"],
+  "blog-articles/veganism/philosophical-foundations-of-veganism.html": ["Veganism"],
   "blog-articles/veganism/agriculture-beyond-food-animal-farming-system.html": ["Veganism"],
   "blog-articles/veganism/clothing-skin-fur-wool-fibers.html": ["Veganism"],
   "blog-articles/veganism/beauty-cosmetics-personal-care.html": ["Veganism"],
