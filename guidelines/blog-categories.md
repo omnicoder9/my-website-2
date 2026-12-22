@@ -116,6 +116,7 @@ The blog labels each article with its folder categories and any topics assigned 
 - **FinTech**: Financial technology products, platforms, architecture, regulation, payments, ledgers, consumer finance, enterprise finance, and emerging technology in financial services.
 - **Finance**: Financial systems, economic institutions, or technology topics centered on money, markets, or financial-sector operations.
 - **Fluid Mechanics**: Fluid flow, turbulence, hydraulics, Reynolds effects, open-channel behavior, and mathematical or engineering analysis of liquids and gases in motion.
+- **Formal Methods** covers mathematical techniques for specifying and verifying system behavior, including model checking, theorem proving, and runtime verification.
 - **Foundations**: Foundational physics concepts, scientific reasoning, measurement, units, dimensions, mathematical tools, and the scope and structure of physical theory.
 - **Futurism**: Evidence-based analysis of future technologies, computing trajectories, long-range engineering trends, and the constraints that shape plausible technological change.
 - **Food and Beverage Preparation Appliances** covers mixers, blenders, food processors, coffee makers, and other appliances for preparing ingredients and drinks.

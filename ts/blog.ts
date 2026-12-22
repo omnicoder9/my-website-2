@@ -76,6 +76,7 @@ const blogCategoryLabels = [
   "Financial Markets",
   "Fluid Mechanics",
   "Food and Beverage Preparation Appliances",
+  "Formal Methods",
   "Foundations",
   "Foundations of Intelligence",
   "Futurism",
@@ -472,6 +473,42 @@ type BlogDirectoryViewState = {
 };
 
 const blogPosts: BlogDirectoryPost[] = [
+  {
+    path: "blog-articles/formal_methods/formal-methods-ai-verification.html",
+    publishedAt: "2026-12-21",
+    summary: "How to turn requirements for AI behavior, reliability, and human oversight into precise specifications and check them with Python.",
+    title: "Formal Methods for AI System Verification"
+  },
+  {
+    path: "blog-articles/formal_methods/formal-methods-ml-verification.html",
+    publishedAt: "2026-12-21",
+    summary: "How to prove that a neural network keeps the same prediction when inputs change, or find a counterexample using bounds and search.",
+    title: "Formal Methods for Machine Learning Verification"
+  },
+  {
+    path: "blog-articles/formal_methods/formal-methods-llms-agents.html",
+    publishedAt: "2026-12-21",
+    summary: "How to specify which tools an agent may use, check its plans, and enforce permission and approval rules as it acts.",
+    title: "Formal Methods for LLMs and Agents"
+  },
+  {
+    path: "blog-articles/formal_methods/formal-methods-for-robotics.html",
+    publishedAt: "2026-12-21",
+    summary: "Worked examples show how to plan a route with temporal logic, estimate where a robot could go, and keep it clear of obstacles.",
+    title: "Formal Methods for Robotics: Concepts, Examples and Exercises"
+  },
+  {
+    path: "blog-articles/formal_methods/formal-methods-automotive.html",
+    publishedAt: "2026-12-21",
+    summary: "How engineers verify following distances, check anti-lock braking code, and find cases where an emergency braking controller fails.",
+    title: "Formal Methods for Automotive Systems: ADAS, Braking and Automated Driving"
+  },
+  {
+    path: "blog-articles/formal_methods/formal-methods-for-aerospace.html",
+    publishedAt: "2026-12-21",
+    summary: "How engineers use model checking and mathematical proofs to verify autopilot modes, avionics code, and collision avoidance.",
+    title: "Formal Methods for Aerospace: Concepts, Examples and Exercises"
+  },
   {
     path: "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-categories.html",
     publishedAt: "2026-12-14",
@@ -6355,6 +6392,12 @@ const blogPosts: BlogDirectoryPost[] = [
 ];
 
 const blogPostCategoriesByPath: Record<string, BlogCategory[]> = {
+  "blog-articles/formal_methods/formal-methods-ai-verification.html": ["Formal Methods", "Artificial Intelligence"],
+  "blog-articles/formal_methods/formal-methods-ml-verification.html": ["Formal Methods", "Machine Learning"],
+  "blog-articles/formal_methods/formal-methods-llms-agents.html": ["Formal Methods", "AI Agents", "Generative AI"],
+  "blog-articles/formal_methods/formal-methods-for-robotics.html": ["Formal Methods", "Robotics"],
+  "blog-articles/formal_methods/formal-methods-automotive.html": ["Formal Methods", "Automotive Engineering"],
+  "blog-articles/formal_methods/formal-methods-for-aerospace.html": ["Formal Methods", "Aerospace"],
   "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-categories.html": ["Aircraft Engineering"],
   "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-design-article.html": ["Aircraft Engineering"],
   "blog-articles/engineering/aerospace/aircraft_engineering/aircraft-operations-and-maintenance.html": ["Aircraft Engineering"],
